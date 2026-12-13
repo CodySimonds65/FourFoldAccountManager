@@ -128,8 +128,13 @@ public sealed class GuidePluginTests
 
             runs.Opened();
             var panel = Assert.IsType<ArenaPanel>(runs.Panel);
-            Assert.Equal("0:32.00", panel.BestText.Text);
+            Assert.Empty(panel.HistoryList.Items);
+            Assert.Contains("Exit the dungeon", panel.StatusText.Text);
             Assert.Equal(3, panel.SplitList.Items.Count);
+            Deliver(LiveFeedPayloads.Location(id, "bellroot_a4", at));
+            runs.Opened();
+            Assert.Equal("0:33.00", panel.BestText.Text);
+            Assert.Equal(4, panel.SplitList.Items.Count);
             Deliver(LiveFeedPayloads.Location(id, "shikaakwa_b3", at));
             Assert.Equal(QuestMarkerKind.Return, quests.GetMarker(id)!.Kind);
             runs.SelectAccount(second.Id, "Scout");

@@ -258,11 +258,18 @@ public static partial class GameMessageDecoder
             throw new MirrorFormatException();
         }
 
-        reader.SkipString(MaxSkippedText); // spawnId
+        // An arena floor can share the lobby's scene name. Keep only the room flag.
+        var spawn = reader.ReadString(MaxSkippedText);
         reader.ReadBytes(8);               // serverOffset (Vector2): instance coordinates, not kept
         reader.ReadVarInt32();             // transitionSerial
         reader.ReadBool();                 // useWorldPortalFade
-        return new SceneLoaded(scene);
+        var marker = spawn?.LastIndexOf("_p", StringComparison.Ordinal) ?? -1;
+        var suffix = marker < 0 ? ReadOnlySpan<char>.Empty : spawn.AsSpan(marker + 2);
+        var end = suffix.IndexOf('_');
+        return new SceneLoaded(scene)
+        {
+            InArenaRoom = int.TryParse(end < 0 ? suffix : suffix[..end], out var room) && room is >= 1 and <= 49
+        };
     }
 
     private static LoggedIn ParseAuthResponse(ref MirrorReader reader)

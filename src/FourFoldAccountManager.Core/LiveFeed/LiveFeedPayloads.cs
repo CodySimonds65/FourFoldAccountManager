@@ -30,7 +30,10 @@ public sealed record LiveSkillResult(
     string? Reason,
     DateTimeOffset At);
 
-public sealed record LiveLocation(Guid AccountId, string? Scene, bool InBattle, DateTimeOffset At);
+public sealed record LiveLocation(Guid AccountId, string? Scene, bool InBattle, DateTimeOffset At)
+{
+    internal bool InArenaRoom { get; init; }
+}
 
 public sealed record LiveSession(Guid AccountId, DateTimeOffset At);
 
@@ -58,12 +61,15 @@ public static class LiveFeedPayloads
                     _ => "rejected"
                 },
                 e.TargetsAffected, PluginText.PublicGameText(e.Reason), at)),
-            SceneLoaded e => ("location.changed", Location(accountId, e.Scene, at)),
+            SceneLoaded e => ("location.changed", Location(accountId, e, at)),
             LoggedIn { Success: true } => ("session.loggedIn", new LiveSession(accountId, at)),
             ModerationDisconnected e => ("session.disconnected",
                 new LiveDisconnect(accountId, PluginText.PublicGameText(e.Reason), at)),
             _ => null
         };
+
+    public static LiveLocation Location(Guid accountId, SceneLoaded scene, DateTimeOffset at) =>
+        Location(accountId, scene.Scene, at) with { InArenaRoom = scene.InArenaRoom };
 
     public static LiveLocation Location(Guid accountId, string scene, DateTimeOffset at) =>
         new(accountId, PluginText.PublicGameText(scene), LiveFeedRules.IsBattleScene(scene), at);
