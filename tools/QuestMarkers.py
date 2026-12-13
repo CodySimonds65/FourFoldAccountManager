@@ -80,11 +80,49 @@ def read_scene(level, sprites, contacts):
     return exits, npcs
 
 
+def client_rules(client, base, catalog, levels):
+    assets = UnityPy.load(client.read(base + "resources.assets"))
+    source = next(o.read() for o in assets.objects if o.type.name == "TextAsset" and o.read().m_Name == "FourfoldQuests")
+    data = json.loads(source.m_Script)
+    known = {q["Id"] for q in catalog["Quests"]}
+    extra = []
+    for q in data["quests"]:
+        if q["id"] in known:
+            continue
+        npc = q["npc"]
+        scene = q.get("npcScene") or {"Charon": "bleakwoods_i1"}[npc]
+        contact = dict(Scene=scene, NpcName=npc)
+        steps = [dict(Label="Talk to " + npc, **contact)]
+        for objective in q["objectives"]:
+            target = objective["target"]
+            if objective["kind"] == 1:
+                steps.append(dict(Label=objective["label"], Areas=[target.removesuffix("_dungeon")], Clear=True))
+            elif objective["kind"] == 3:
+                steps.append(dict(Label=objective["label"], Scene=objective["scene"], NpcName=target))
+            else:
+                raise ValueError(f"Unmapped objective in {q['id']}")
+        steps.append(dict(Label="Return to " + npc, **contact))
+        extra.append(dict(Id=q["id"], Name=q["title"], Requires=q.get("requires", []), Steps=steps,
+                          Gold=q.get("gold", 0), Silver=q.get("silver", 0), Xp=q.get("xp", 0)))
+    catalog["Quests"].extend(extra)
+    rules = []
+    for gate in data["gates"]:
+        choices = [gate["quest"]] if "quest" in gate else gate["anyQuest"]
+        rule = dict(Target=gate["destination"], AnyOf=choices)
+        if "source" in gate:
+            rule["Source"] = gate["source"]
+        if gate.get("requireScene") and gate["destination"] not in levels:
+            rule["MissingScene"] = True
+        rules.append(rule)
+    return dict(Quests=extra, Gates=rules)
+
+
 def calibrate(client, catalog):
     base = next(n[:-len("globalgamemanagers")] for n in client.namelist() if n.endswith("_Data/globalgamemanagers"))
     settings = UnityPy.load(client.read(base + "globalgamemanagers"))
     scenes = next(o.read().scenes for o in settings.objects if o.type.name == "BuildSettings")
     levels = {Path(path).stem.lower(): i for i, path in enumerate(scenes)}
+    rules = client_rules(client, base, catalog, levels)
 
     @lru_cache(6)
     def sprites(asset):
@@ -98,7 +136,7 @@ def calibrate(client, catalog):
                 contacts[step["Scene"]].add(step["NpcName"])
 
     maps = catalog["Maps"]
-    outdoor = set(maps) | {s for s in levels if re.fullmatch("bleakwoods_[a-i][1-4]", s)}
+    outdoor = set(maps) | {s for s in levels if re.fullmatch("bleakwoods_([a-i][1-4]|arena)", s)}
     markers = {}
     for scene in sorted(outdoor):
         exits, npcs = read_scene(client.read(base + "level" + str(levels[scene])), sprites, contacts[scene])
@@ -107,22 +145,25 @@ def calibrate(client, catalog):
         known = {gate["Target"]: gate["Position"] for gate in maps.get(scene, {}).get("Portals", [])}
         portals = []
         for target, tiles in sorted(exits.items()):
-            if target not in outdoor or (target not in known and "bleakwoods_" not in (scene + target)):
+            dungeon = scene.startswith("bleakwoods_") and (target == scene or "_dungeon_" in target)
+            if not dungeon and (target not in outdoor or (target not in known and "bleakwoods_" not in (scene + target))):
                 continue
             tiles.sort(key=lambda tile: tile["Y"])
             center = tiles[len(tiles) // 2]
             if len(tiles) == 1 and known.get(target) == center:
                 continue
-            portals.append(dict(Target=target, Dungeon=False, Position=center, Tiles=tiles))
+            portals.append(dict(Target=target, Dungeon=dungeon, Position=center, Tiles=tiles))
         if npcs or portals:
             markers[scene] = dict(Npcs=npcs, Portals=portals)
-    return markers
+    return markers, rules
 
 
 if __name__ == "__main__":
     folder = Path(__file__).resolve().parents[1] / "src/FourFoldAccountManager.Core/Quests"
     with ZipFile(sys.argv[1]) as archive:
-        data = calibrate(archive, json.loads((folder / "QuestCatalog.json").read_text(encoding="utf8")))
+        data, rules = calibrate(archive, json.loads((folder / "QuestCatalog.json").read_text(encoding="utf8")))
+    (folder / "QuestUnlocks.json").write_text(json.dumps(rules, indent=2, ensure_ascii=False) + "\n",
+                                             encoding="utf8", newline="\n")
     rows = [json.dumps(k) + ":" + json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in data.items()]
     (folder / "QuestMarkers.json").write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf8", newline="\n")
     print(sum(len(row["Npcs"]) for row in data.values()), "NPC outlines across", len(data), "calibrated maps")

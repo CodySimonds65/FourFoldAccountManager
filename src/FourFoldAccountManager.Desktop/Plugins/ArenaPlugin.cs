@@ -3,6 +3,7 @@ using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Data;
 using FourFoldAccountManager.Core.LiveFeed;
 using FourFoldAccountManager.Core.Models;
+using FourFoldAccountManager.Core.Panel;
 using FourFoldAccountManager.Core.Plugins;
 using FourFoldAccountManager.Core.Timing;
 using FourFoldAccountManager.Desktop.Views;
@@ -49,6 +50,24 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
     public event Action<Guid>? AccountSelectionRequested;
     public void Opened() => Render();
     public void SetAccounts(IEnumerable<AccountProfile> accounts) => _view.SetAccounts(accounts, _selected);
+
+    internal Func<Guid, string?> ClassFor { get; set; } = _ => null;
+
+    // The account list can point at a different profile from the game in front.
+    internal void FollowGame(PanelSettings settings, Guid? fallback)
+    {
+        var id = settings.Layout == PanelLayout.Tabs
+            ? PanelTabPolicy.AccountIdAt(settings, settings.ActiveTab) ?? fallback
+            : fallback;
+        if (id != _selected) SelectAccount(id, id is { } account ? ClassFor(account) : null);
+    }
+
+    internal void RefreshClass()
+    {
+        if (_selected is not { } id) return;
+        var name = ClassFor(id);
+        if (name is not null && name != _className) SelectAccount(id, name);
+    }
 
     public void SelectAccount(Guid? accountId, string? className)
     {

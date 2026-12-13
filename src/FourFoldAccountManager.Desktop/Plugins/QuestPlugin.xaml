@@ -26,6 +26,8 @@
                 </ComboBox>
                 <TextBlock x:Name="EmptyText" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
                 <StackPanel x:Name="Guide" Visibility="Collapsed">
+                    <TextBlock x:Name="UnlockPath" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,7"
+                               Foreground="{DynamicResource Brush.AccentGold}" />
                     <Border Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.Border}"
                             BorderThickness="1" CornerRadius="8" Padding="10">
                         <StackPanel>

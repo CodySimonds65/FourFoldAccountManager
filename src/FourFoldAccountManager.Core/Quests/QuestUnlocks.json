@@ -1,0 +1,2278 @@
+{
+  "Quests": [
+    {
+      "Id": "santa-bellroot-christmas",
+      "Name": "Christmas in Bellroot",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Santa Claus",
+          "Scene": "shikaakwa_b3",
+          "NpcName": "Santa Claus"
+        },
+        {
+          "Label": "Clear Bellroot B3",
+          "Areas": [
+            "bellroot_b3_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Santa Claus",
+          "Scene": "shikaakwa_b3",
+          "NpcName": "Santa Claus"
+        }
+      ],
+      "Gold": 100,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "charon-chilling-treasure",
+      "Name": "Chilling Treasure",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Charon",
+          "Scene": "bleakwoods_i1",
+          "NpcName": "Charon"
+        },
+        {
+          "Label": "Complete Bleakwoods Arena",
+          "Areas": [
+            "bleakwoods_arena"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Charon",
+          "Scene": "bleakwoods_i1",
+          "NpcName": "Charon"
+        }
+      ],
+      "Gold": 25,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "bear-invasion",
+      "Name": "Bear Invasion",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Gustave",
+          "Scene": "bleakwoods_e3",
+          "NpcName": "Gustave"
+        },
+        {
+          "Label": "Clear the bear encounter in Bleakwoods H2",
+          "Areas": [
+            "bleakwoods_h2_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Gustave",
+          "Scene": "bleakwoods_e3",
+          "NpcName": "Gustave"
+        }
+      ],
+      "Gold": 100,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "bittersweet-revenge",
+      "Name": "Bittersweet Revenge",
+      "Requires": [
+        "trail-of-ash"
+      ],
+      "Steps": [
+        {
+          "Label": "Talk to Ash",
+          "Scene": "bleakwoods_b2",
+          "NpcName": "Ash"
+        },
+        {
+          "Label": "Clear Bleakwoods B2 dungeon",
+          "Areas": [
+            "bleakwoods_b2_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Ash",
+          "Scene": "bleakwoods_b2",
+          "NpcName": "Ash"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "haggarths-forge",
+      "Name": "Haggarth's Forge",
+      "Requires": [
+        "heart-of-thorns"
+      ],
+      "Steps": [
+        {
+          "Label": "Talk to Haggarth",
+          "Scene": "bleakwoods_d3",
+          "NpcName": "Haggarth"
+        },
+        {
+          "Label": "Clear Bleakwoods D3 dungeon",
+          "Areas": [
+            "bleakwoods_d3_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Haggarth",
+          "Scene": "bleakwoods_d3",
+          "NpcName": "Haggarth"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "heart-of-thorns",
+      "Name": "Heart of Thorns",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Haggarth",
+          "Scene": "bleakwoods_d3",
+          "NpcName": "Haggarth"
+        },
+        {
+          "Label": "Speak to Cornelius in West Hills E5",
+          "Scene": "westhills_e5",
+          "NpcName": "Cornelius"
+        },
+        {
+          "Label": "Clear West Hills E1 dungeon",
+          "Areas": [
+            "westhills_e1_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Haggarth",
+          "Scene": "bleakwoods_d3",
+          "NpcName": "Haggarth"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "into-the-fire",
+      "Name": "Into the Fire",
+      "Requires": [
+        "out-of-the-frying-pan"
+      ],
+      "Steps": [
+        {
+          "Label": "Talk to Kolenya",
+          "Scene": "bleakwoods_a1",
+          "NpcName": "Kolenya"
+        },
+        {
+          "Label": "Clear Bleakwoods A1 dungeon",
+          "Areas": [
+            "bleakwoods_a1_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Kolenya",
+          "Scene": "bleakwoods_a1",
+          "NpcName": "Kolenya"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 5000,
+      "Xp": 0
+    },
+    {
+      "Id": "into-the-fray",
+      "Name": "Into the Fray",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Flo",
+          "Scene": "bleakwoods_a3",
+          "NpcName": "Flo"
+        },
+        {
+          "Label": "Clear Bleakwoods A3 dungeon",
+          "Areas": [
+            "bleakwoods_a3_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Flo",
+          "Scene": "bleakwoods_a3",
+          "NpcName": "Flo"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "leader-of-the-pack",
+      "Name": "Leader of the Pack",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Gunnar",
+          "Scene": "bleakwoods_h1",
+          "NpcName": "Gunnar"
+        },
+        {
+          "Label": "Clear Bleakwoods H1 dungeon",
+          "Areas": [
+            "bleakwoods_h1_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Gunnar",
+          "Scene": "bleakwoods_h1",
+          "NpcName": "Gunnar"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 700,
+      "Xp": 0
+    },
+    {
+      "Id": "out-of-the-frying-pan",
+      "Name": "Out of the Frying Pan...",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Kuruk",
+          "Scene": "bleakwoods_a2",
+          "NpcName": "Kuruk"
+        },
+        {
+          "Label": "Clear Bleakwoods A2 dungeon",
+          "Areas": [
+            "bleakwoods_a2_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Kuruk",
+          "Scene": "bleakwoods_a2",
+          "NpcName": "Kuruk"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 50,
+      "Xp": 0
+    },
+    {
+      "Id": "sitalas-den",
+      "Name": "Sitala's Den",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Sitala",
+          "Scene": "bleakwoods_g2",
+          "NpcName": "Sitala"
+        },
+        {
+          "Label": "Clear Bleakwoods G2 dungeon",
+          "Areas": [
+            "bleakwoods_g2_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Sitala",
+          "Scene": "bleakwoods_g2",
+          "NpcName": "Sitala"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "sneak-attack",
+      "Name": "Sneak Attack!",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Litonya",
+          "Scene": "bleakwoods_d2",
+          "NpcName": "Litonya"
+        },
+        {
+          "Label": "Clear Bleakwoods D2 dungeon",
+          "Areas": [
+            "bleakwoods_d2_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Litonya",
+          "Scene": "bleakwoods_d2",
+          "NpcName": "Litonya"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "the-haunted-schoolhouse",
+      "Name": "The Haunted Schoolhouse",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Ghost Child",
+          "Scene": "bleakwoods_g1",
+          "NpcName": "Ghost Child"
+        },
+        {
+          "Label": "Clear Bleakwoods G1 dungeon",
+          "Areas": [
+            "bleakwoods_g1_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Ghost Child",
+          "Scene": "bleakwoods_g1",
+          "NpcName": "Ghost Child"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    },
+    {
+      "Id": "trail-of-ash",
+      "Name": "Trail of Ash",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Ash",
+          "Scene": "bleakwoods_i3",
+          "NpcName": "Ash"
+        },
+        {
+          "Label": "Clear Bleakwoods I2 dungeon",
+          "Areas": [
+            "bleakwoods_i2_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Ash",
+          "Scene": "bleakwoods_i3",
+          "NpcName": "Ash"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 800,
+      "Xp": 0
+    },
+    {
+      "Id": "tsulas-path",
+      "Name": "Tsula's Path",
+      "Requires": [],
+      "Steps": [
+        {
+          "Label": "Talk to Tsula",
+          "Scene": "bleakwoods_d4",
+          "NpcName": "Tsula"
+        },
+        {
+          "Label": "Clear Bleakwoods D4 dungeon",
+          "Areas": [
+            "bleakwoods_d4_dungeon_01"
+          ],
+          "Clear": true
+        },
+        {
+          "Label": "Return to Tsula",
+          "Scene": "bleakwoods_d4",
+          "NpcName": "Tsula"
+        }
+      ],
+      "Gold": 0,
+      "Silver": 0,
+      "Xp": 0
+    }
+  ],
+  "Gates": [
+    {
+      "Target": "shikaakwa_a2",
+      "AnyOf": [
+        "town-road-ledger"
+      ]
+    },
+    {
+      "Target": "shikaakwa_b2",
+      "AnyOf": [
+        "town-road-ledger"
+      ]
+    },
+    {
+      "Target": "shikaakwa_c2",
+      "AnyOf": [
+        "town-road-ledger"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "shikaakwa_a3",
+      "AnyOf": [
+        "town-road-ledger"
+      ]
+    },
+    {
+      "Target": "bellroot_a1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_b1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_c1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_d1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_e1",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_f1",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_g1",
+      "AnyOf": [
+        "nathaniel-night-watch"
+      ]
+    },
+    {
+      "Target": "bellroot_a2",
+      "AnyOf": [
+        "town-road-ledger"
+      ]
+    },
+    {
+      "Target": "bellroot_b2",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_c2",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_d2",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_e2",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_f2",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_g2",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_h2",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_a3",
+      "AnyOf": [
+        "town-road-ledger"
+      ]
+    },
+    {
+      "Target": "bellroot_b3",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_c3",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_d3",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_e3",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_f3",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_g3",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_h3",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_b4",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_c4",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_d4",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_e4",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_f4",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_g4",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_h4",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "bellroot_i4",
+      "AnyOf": [
+        "leandra-side-road"
+      ]
+    },
+    {
+      "Target": "westhills_a1",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_b1",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_c1",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_d1",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_e1",
+      "AnyOf": [
+        "ghost-stone-names"
+      ]
+    },
+    {
+      "Target": "westhills_a2",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_b2",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_c2",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_d2",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_e2",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "westhills_a3",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_b3",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_c3",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_d3",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "westhills_e3",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "westhills_a4",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_b4",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_c4",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_d4",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_e4",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "westhills_a5",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_b5",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ]
+    },
+    {
+      "Target": "westhills_c5",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_d5",
+      "AnyOf": [
+        "cornelius-bridge-echo"
+      ]
+    },
+    {
+      "Target": "westhills_e5",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_a1",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_b1",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_c1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_d1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_e1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_f1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_g1",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_a2",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_b2",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_c2",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_d2",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_e2",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_f2",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_g2",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "summerville_a3",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_b3",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_c3",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_d3",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_e3",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_f3",
+      "AnyOf": [
+        "jerediah-harvest-shift"
+      ]
+    },
+    {
+      "Target": "summerville_g3",
+      "AnyOf": [
+        "etre-cellar-seals"
+      ]
+    },
+    {
+      "Target": "summerville_a4",
+      "AnyOf": [
+        "kosumi-wagon-trail"
+      ]
+    },
+    {
+      "Target": "summerville_b4",
+      "AnyOf": [
+        "kosumi-wagon-trail"
+      ]
+    },
+    {
+      "Target": "summerville_c4",
+      "AnyOf": [
+        "kosumi-wagon-trail"
+      ]
+    },
+    {
+      "Target": "summerville_d4",
+      "AnyOf": [
+        "kosumi-wagon-trail"
+      ]
+    },
+    {
+      "Target": "summerville_e4",
+      "AnyOf": [
+        "kosumi-wagon-trail"
+      ]
+    },
+    {
+      "Target": "summerville_f4",
+      "AnyOf": [
+        "etre-cellar-seals"
+      ]
+    },
+    {
+      "Target": "summerville_g4",
+      "AnyOf": [
+        "etre-cellar-seals"
+      ]
+    },
+    {
+      "Target": "coldwoods_a1",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_b1",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_c1",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_d1",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_e1",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_a2",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_b2",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_c2",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_d2",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_e2",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_a3",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_b3",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_c3",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_d3",
+      "AnyOf": [
+        "viridiana-winter-path"
+      ]
+    },
+    {
+      "Target": "coldwoods_e3",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_a4",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_b4",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_c4",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_d4",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_e4",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_a5",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_b5",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "coldwoods_c5",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "coldwoods_d5",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_e5",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "coldwoods_a6",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "coldwoods_b6",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "coldwoods_c6",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "coldwoods_d6",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "coldwoods_e6",
+      "AnyOf": [
+        "damiane-wall-scratches"
+      ]
+    },
+    {
+      "Target": "bleakwoods_a1",
+      "AnyOf": [
+        "out-of-the-frying-pan",
+        "bittersweet-revenge"
+      ]
+    },
+    {
+      "Target": "bleakwoods_b1",
+      "AnyOf": [
+        "out-of-the-frying-pan",
+        "sneak-attack"
+      ]
+    },
+    {
+      "Target": "bleakwoods_c1",
+      "AnyOf": [
+        "out-of-the-frying-pan",
+        "sneak-attack"
+      ]
+    },
+    {
+      "Target": "bleakwoods_d1",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_e1",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_f1",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_g1",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_h1",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_i1",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_a2",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "into-the-fray"
+      ]
+    },
+    {
+      "Target": "bleakwoods_b2",
+      "AnyOf": [
+        "out-of-the-frying-pan",
+        "sneak-attack"
+      ]
+    },
+    {
+      "Target": "bleakwoods_c2",
+      "AnyOf": [
+        "out-of-the-frying-pan",
+        "sneak-attack"
+      ]
+    },
+    {
+      "Target": "bleakwoods_d2",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_e2",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_f2",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_g2",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_h2",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_i2",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_a3",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_b3",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_c3",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_d3",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_e3",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_f3",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_g3",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_h3",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_i3",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_a4",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_b4",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_c4",
+      "AnyOf": [
+        "bittersweet-revenge",
+        "tsulas-path"
+      ]
+    },
+    {
+      "Target": "bleakwoods_d4",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_e4",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_f4",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_g4",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_h4",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "bleakwoods_i4",
+      "AnyOf": [
+        "spy-deep-tracks"
+      ]
+    },
+    {
+      "Target": "underworld_a1",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_b1",
+      "AnyOf": [
+        "relocating-choppers"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_c1",
+      "AnyOf": [
+        "welcome-to-the-underworld"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_d1",
+      "AnyOf": [
+        "welcome-to-the-underworld"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_e1",
+      "AnyOf": [
+        "welcome-to-the-underworld"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_f1",
+      "AnyOf": [
+        "pay-the-tab"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_a2",
+      "AnyOf": [
+        "how-to-be-a-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_b2",
+      "AnyOf": [
+        "feed-the-otter-3"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_c2",
+      "AnyOf": [
+        "too-many-trolls"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_d2",
+      "AnyOf": [
+        "hectors-dinner"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_e2",
+      "AnyOf": [
+        "welcome-to-the-underworld"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_f2",
+      "AnyOf": [
+        "pay-the-tab"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_a3",
+      "AnyOf": [
+        "barts-curse"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_b3",
+      "AnyOf": [
+        "feed-the-otter-3"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_c3",
+      "AnyOf": [
+        "feed-the-otter-5"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_d3",
+      "AnyOf": [
+        "feed-the-otter-1"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_e3",
+      "AnyOf": [
+        "feed-the-otter-1"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_f3",
+      "AnyOf": [
+        "feed-the-otter-1"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_a4",
+      "AnyOf": [
+        "missing-plants"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_b4",
+      "AnyOf": [
+        "feed-the-otter-4"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_c4",
+      "AnyOf": [
+        "feed-the-otter-4"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_d4",
+      "AnyOf": [
+        "feed-the-otter-1"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_e4",
+      "AnyOf": [
+        "feed-the-otter-1"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "underworld_f4",
+      "AnyOf": [
+        "feed-the-otter-2"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a1",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a1",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b1",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b1",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_c1",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_d1",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_e1",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_f1",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a2",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a2",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b2",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b2",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_c2",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_d2",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_e2",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_f2",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a3",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a3",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b3",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b3",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_c3",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_d3",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_e3",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_f3",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a4",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a4",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b4",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b4",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_c4",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_d4",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_e4",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_f4",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a5",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_a5",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b5",
+      "AnyOf": [
+        "out-of-the-frying-pan"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_b5",
+      "AnyOf": [
+        "sneak-attack"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_c5",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_d5",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_e5",
+      "AnyOf": [
+        "monster-barn",
+        "romies-request"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deadfields_f5",
+      "AnyOf": [
+        "black-church"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a1",
+      "AnyOf": [
+        "tunnel-of-regret"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b1",
+      "AnyOf": [
+        "tunnel-of-regret"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c1",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e1",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a2",
+      "AnyOf": [
+        "tunnel-of-regret"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b2",
+      "AnyOf": [
+        "tunnel-of-regret"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c2",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_d2",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e2",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a3",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b3",
+      "AnyOf": [
+        "tunnel-of-regret"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c3",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_d3",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e3",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a4",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b4",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c4",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_d4",
+      "AnyOf": [
+        "a-key-worth-gold"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e4",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a5",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b5",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c5",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_d5",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e5",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a6",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b6",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c6",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_d6",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e6",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a7",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_b7",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_c7",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_d7",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_e7",
+      "AnyOf": [
+        "lost-diamonds"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a8",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "plaguedgrounds_a9",
+      "AnyOf": [
+        "the-demon-pirate"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a1",
+      "AnyOf": [
+        "the-princess-problem"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a1",
+      "AnyOf": [
+        "bear-invasion-3"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_b1",
+      "AnyOf": [
+        "sssssnakes"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_c1",
+      "AnyOf": [
+        "sssssnakes"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_d1",
+      "AnyOf": [
+        "sssssnakes"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_e1",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_f1",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a2",
+      "AnyOf": [
+        "the-princess-problem"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a2",
+      "AnyOf": [
+        "bear-invasion-3"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_d2",
+      "AnyOf": [
+        "sssssnakes"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_e2",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_f2",
+      "AnyOf": [
+        "harleck-badger-burrows"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a3",
+      "AnyOf": [
+        "the-princess-problem"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_d3",
+      "AnyOf": [
+        "swimming-scorpions"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_e3",
+      "AnyOf": [
+        "sssssnakes"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_f3",
+      "AnyOf": [
+        "sssssnakes"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a4",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_b4",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_c4",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_e4",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_a5",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_c5",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_d5",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "deathdunes_e5",
+      "AnyOf": [
+        "kill-the-cobras"
+      ],
+      "MissingScene": true
+    },
+    {
+      "Target": "bellroot_arena",
+      "AnyOf": [
+        "bellroot-beacon"
+      ]
+    },
+    {
+      "Target": "coldwoods_arena",
+      "AnyOf": [
+        "the-angered-spirits"
+      ]
+    },
+    {
+      "Target": "summerville_arena",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "fatal_fortress",
+      "AnyOf": [
+        "south-gate-dispatch"
+      ]
+    },
+    {
+      "Target": "bellroot_d2",
+      "AnyOf": [
+        "bellroot-beacon"
+      ],
+      "Source": "bellroot_c2"
+    }
+  ]
+}

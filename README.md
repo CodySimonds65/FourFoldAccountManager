@@ -33,17 +33,19 @@ The three tools below are built in. They use an offline snapshot of [FourfoldDB]
 
 Leave the target blank to follow the next level, or enter a level. **Auto** follows the current area and battle. Choose a specific arena or dungeon to plan from its first fight. Set the party size (1–5) and double XP manually. **Compare areas by fights** ranks the available runs for that target.
 
-The estimate assumes FFDB encounter order, including repeated clears, and at most one level per win. Actual progress updates after each victory. Once the account has won two fights in the area, recent win times give a time estimate. The XP calculator overlay also shows the fight count and destination.
+The offline catalog covers 573 fights across 68 dungeons and five arenas, including Bleakwoods. The estimate assumes catalog order, including repeated clears, and at most one level per win. Actual progress updates after each victory. Once the account has won two fights in the area, recent win times give a time estimate. The XP calculator overlay also shows the fight count and destination.
 
 ### Runs
 
-Set the party size before starting. The clock starts with the first battle and stops on the final reward. Travel between fights counts. Arenas split by floor and dungeons split by fight. Records are separate for each account, area, class and party size. Browse the last ten clears or compare a live run with the personal best and the sum of the fastest segments.
+In tabbed mode, Arena Runs follows the active game tab. Set the party size before starting. The clock starts with the first battle and stops on the final reward. Travel between fights counts. Arenas split by floor and dungeons split by fight. Records are separate for each account, area, class and party size. Browse the last ten clears or compare a live run with the personal best and the sum of the fastest segments.
 
 ### Quests
 
 Enable the live game feed and reconnect the game. **Follow latest activity** tracks the last quest you started or progressed on that account. The first journal has no timestamps, so the helper starts with the last active quest listed. Pick any quest to pin it, or uncheck **Follow latest activity** to pin the current one. Pinned quests still update automatically through conversations, fights and turn-in. **Stop** pauses tracking until you select a quest or switch automatic selection back on.
 
-A blue outline follows the next portal or NPC, yellow marks a dungeon entrance and green marks the return NPC. The outline lets clicks through to the game. The route updates as you travel, including through Bleakwoods to Tsukanasti. The helper cannot determine which portals you have unlocked. For Father Wildfire it marks the dungeon entrance.
+A blue outline follows the next portal or NPC, yellow marks a dungeon entrance and green marks the return NPC. The outline lets clicks through to the game. The route updates as you travel, including through Bleakwoods to Tsukanasti. For Father Wildfire it marks the dungeon entrance.
+
+With the live journal connected, Quest Helper checks portal requirements against your completed quests. It prefers an open route. When a prerequisite blocks the way, **Unlock order** shows which quest to finish first. Pin your destination to keep it selected through the detour. For example, reaching Bellroot G1 for **The Evil to the East** can require **Storm the Lighthouse** followed by **The Puppet**.
 
 Use **Manual steps** to override the journal. Confirm conversations and turn-in with the step buttons. Recognized battle wins still count automatically. Switching manual mode off restores game progress. The built-in helper keeps the journal in memory during the session and saves progress for tracked quests locally. Community plugins do not receive journal data.
 

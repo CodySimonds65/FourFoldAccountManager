@@ -1,4 +1,4 @@
-"""Rebuild the offline fight list from FourfoldDB's public encounter data."""
+"""Refresh FFDB encounter data. Follow with verify-fights.py to include client-only areas."""
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen

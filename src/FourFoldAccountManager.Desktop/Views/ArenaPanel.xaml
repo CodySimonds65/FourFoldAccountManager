@@ -9,7 +9,8 @@
                            Foreground="{DynamicResource Brush.AccentGold}" />
                 <ComboBox x:Name="AccountPicker" DisplayMemberPath="Label" SelectedValuePath="Id"
                           Style="{StaticResource ComboBoxStyle}" Margin="0,6,0,8" Padding="8,0"
-                          AutomationProperties.Name="Account" />
+                          AutomationProperties.Name="Account"
+                          ToolTip="Follows the active tab or game panel. Choose another account here to inspect its runs." />
                 <DockPanel Margin="0,0,0,10">
                     <ComboBox x:Name="PartyPicker" DockPanel.Dock="Right" Width="60" Padding="8,0"
                               Style="{StaticResource ComboBoxStyle}" AutomationProperties.Name="Party size"
