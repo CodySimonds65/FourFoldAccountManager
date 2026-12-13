@@ -11,6 +11,7 @@
     <EmbeddedResource Include="Calculation\Fights.json" />
     <EmbeddedResource Include="Quests\QuestCatalog.json" />
     <EmbeddedResource Include="Quests\QuestMarkers.json" />
+    <EmbeddedResource Include="Quests\QuestUnlocks.json" />
   </ItemGroup>
 
 </Project>

@@ -57,8 +57,15 @@ public sealed class QuestTracker(QuestStore store)
         Changed?.Invoke(id);
     }
 
+    public QuestRoute? Route(Guid id)
+    {
+        if (!Synced(id) || store.Active(id) is not { } quest) return null;
+        return QuestCatalog.Route(quest, Scene(id), _journals[id], store.Get(id, quest));
+    }
+
     public QuestMarker? Marker(Guid id)
     {
+        if (Route(id) is { } route) return route.Marker;
         if (store.Active(id) is not { } quest || Scene(id) is not { } scene) return null;
         var step = store.Get(id, quest).Step;
         return step < quest.Steps.Length

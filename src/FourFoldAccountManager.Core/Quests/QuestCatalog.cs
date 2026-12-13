@@ -51,11 +51,12 @@ public sealed record QuestStep(
 }
 
 // Embedded snapshot of FFDB map and quest facts. Refresh with tools/QuestCatalog.py.
-public static class QuestCatalog
+public static partial class QuestCatalog
 {
     private sealed record Catalog(Dictionary<string, QuestMap> Maps, Quest[] Quests);
     private sealed record Contact(QuestPoint Position, QuestPoint[] Outline);
     private sealed record Calibration(Dictionary<string, Contact> Npcs, QuestPortal[] Portals);
+    private static readonly Unlocks Rules = Read<Unlocks>("QuestUnlocks");
     private static readonly Catalog Data = Load();
 
     public static IReadOnlyList<Quest> All => Data.Quests;
@@ -109,6 +110,7 @@ public static class QuestCatalog
     private static Catalog Load()
     {
         var catalog = Read<Catalog>("QuestCatalog");
+        catalog = catalog with { Quests = [.. catalog.Quests, .. Rules.Quests] };
         var markers = Read<Dictionary<string, Calibration>>("QuestMarkers");
         foreach (var (scene, calibration) in markers)
         {

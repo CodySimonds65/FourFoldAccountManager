@@ -183,6 +183,18 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
 
         var progress = _store.Get(id, quest);
         var current = quest.Steps.ElementAtOrDefault(progress.Step);
+        var route = _tracker.Route(id);
+        var unlocking = route != null && route.Current != quest;
+        var goalProgress = unlocking && current is { Required: > 1 }
+            ? $"\n{quest.Name} · {progress.Count} of {current.Required}" : "";
+        UnlockPath.Visibility = unlocking ? Visibility.Visible : Visibility.Collapsed;
+        UnlockPath.Text = unlocking ? "Unlock order\n" + route!.Chain : "";
+        if (unlocking)
+        {
+            quest = route!.Current;
+            progress = route.Progress;
+            current = route.Step;
+        }
         var complete = current is null;
         StepNumber.Text = complete ? "COMPLETE" : $"STEP {progress.Step + 1} OF {quest.Steps.Length}";
         Objective.Text = current?.Label ?? quest.Name;
@@ -195,7 +207,8 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
             { Required: > 1 } => $"{progress.Count} of {current.Required} defeated\n{destination}",
             _ => destination
         };
-        Hint.Text = complete ? "" : Guidance(id, current!, marker);
+        Destination.Text += goalProgress;
+        Hint.Text = complete ? "" : route?.Problem ?? Guidance(id, current!, marker);
         Hint.Visibility = string.IsNullOrEmpty(Hint.Text) ? Visibility.Collapsed : Visibility.Visible;
         BackButton.IsEnabled = progress.Step > 0;
         AdvanceButton.Content = complete ? "Restart" : progress.Step == 0 ? "Accepted" :
