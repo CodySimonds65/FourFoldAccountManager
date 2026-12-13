@@ -31,6 +31,8 @@ public sealed class XpTrackerSnapshotTests : IDisposable
         await tracker.PollOnceAsync(CancellationToken.None);
 
         Assert.Same(snapshot, tracker.GetLatestSnapshot(accountId));
+        Assert.Same(snapshot, tracker.GetSnapshotSince(accountId, DateTimeOffset.MinValue));
+        Assert.Null(tracker.GetSnapshotSince(accountId, DateTimeOffset.MaxValue));
         Assert.Null(tracker.GetLatestSnapshot(Guid.NewGuid()));
     }
 

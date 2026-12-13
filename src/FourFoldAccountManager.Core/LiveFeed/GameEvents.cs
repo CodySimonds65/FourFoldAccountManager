@@ -37,7 +37,7 @@ public sealed record LoggedIn(bool Success) : GameEvent;
 public sealed record ModerationDisconnected(string? Reason) : GameEvent;
 
 // Failures: allowlisted messages that failed strict parsing; they mean the protocol no longer matches. Malformed:
-// framing that couldn't be read at all; counted, but not taken as proof of a mismatch.
+// unreadable framing or optional journal data, counted without disabling the feed.
 public sealed record BatchResult(IReadOnlyList<GameEvent> Events, int Failures, int Malformed);
 
 public static class LiveFeedRules

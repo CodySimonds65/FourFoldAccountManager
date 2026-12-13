@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Plugins;
 
 namespace FourFoldAccountManager.Core.Models;
@@ -85,6 +86,9 @@ public sealed record PanelSettings
 
     [JsonConverter(typeof(LenientTargetLevelsJsonConverter))]
     public IReadOnlyDictionary<Guid, long> XpCalculatorTargetLevels { get; init; } = new Dictionary<Guid, long>();
+
+    [JsonConverter(typeof(LenientListJsonConverter<AccountFightOptions>))]
+    public IReadOnlyList<AccountFightOptions> XpFightOptions { get; init; } = [];
 
     [JsonConverter(typeof(LenientListJsonConverter<OverlayCardPlacement>))]
     public IReadOnlyList<OverlayCardPlacement> OverlayCards { get; init; } = Array.Empty<OverlayCardPlacement>();

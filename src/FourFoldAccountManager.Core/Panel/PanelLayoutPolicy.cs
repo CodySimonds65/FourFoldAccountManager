@@ -163,6 +163,7 @@ public static class PanelLayoutPolicy
         {
             SlotAccountIds = Array.AsReadOnly(assignments),
             XpCalculatorTargetLevels = XpCalculatorTargets.RemoveAccount(settings.XpCalculatorTargetLevels, accountId),
+            XpFightOptions = settings.XpFightOptions.Where(entry => entry.AccountId != accountId).ToArray(),
             GameViewportSizes = viewportSizes,
             OverlayCards = OverlayCardPolicy.RemoveAccount(settings.OverlayCards, accountId)
         }, accountId);

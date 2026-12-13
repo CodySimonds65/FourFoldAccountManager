@@ -3,6 +3,7 @@ using System.Threading.Channels;
 using System.Windows.Threading;
 using FourFoldAccountManager.Core.LiveFeed;
 using FourFoldAccountManager.Core.Plugins;
+using FourFoldAccountManager.Core.Quests;
 using FourFoldAccountManager.Core.Tracking;
 using Microsoft.Web.WebView2.Core;
 
@@ -133,6 +134,16 @@ internal sealed class LiveGameFeed : IAsyncDisposable
             return _state == LiveFeedState.Active && _accounts.TryGetValue(accountId, out var account)
                 ? account.Location
                 : null;
+        }
+    }
+
+    public event Action<Guid, QuestJournal>? QuestJournalChanged;
+
+    public QuestJournal? GetQuestJournal(Guid accountId)
+    {
+        lock (_gate)
+        {
+            return _state == LiveFeedState.Active ? _accounts.GetValueOrDefault(accountId)?.Journal : null;
         }
     }
 
@@ -335,6 +346,7 @@ internal sealed class LiveGameFeed : IAsyncDisposable
         }
 
         var posts = new List<(string Name, object Data)>();
+        QuestJournal? journal = null;
         var results = new List<BattleResult>();
         bool canaryFailed;
         lock (_gate)
@@ -352,7 +364,11 @@ internal sealed class LiveGameFeed : IAsyncDisposable
                     case LoggedIn login:
                         account.SawLogin = true;
                         account.LoginPosted |= login.Success;
+                        account.Journal = journal = null;
                         break;
+                    case QuestJournalUpdated snapshot:
+                        account.Journal = journal = new QuestJournal(snapshot, account.Journal);
+                        continue;
                     case SceneLoaded scene:
                         account.SawScene = true;
                         account.Location = LiveFeedPayloads.Location(tapEvent.AccountId, scene.Scene, tapEvent.At);
@@ -363,6 +379,7 @@ internal sealed class LiveGameFeed : IAsyncDisposable
                         break;
                     case ModerationDisconnected:
                         account.DisconnectPosted = true;
+                        account.Journal = journal = null;
                         break;
                 }
 
@@ -394,6 +411,16 @@ internal sealed class LiveGameFeed : IAsyncDisposable
         foreach (var (name, payload) in posts)
         {
             Post(name, payload);
+        }
+
+        // Keep journal data off the community plugin event bus. The latest full snapshot supersedes queued ones.
+        if (journal is not null)
+        {
+            _dispatcher.InvokeAsync(() =>
+            {
+                if (!_disposed && ReferenceEquals(GetQuestJournal(tapEvent.AccountId), journal))
+                    QuestJournalChanged?.Invoke(tapEvent.AccountId, journal);
+            });
         }
     }
 
@@ -520,5 +547,6 @@ internal sealed class LiveGameFeed : IAsyncDisposable
         public bool DisconnectPosted { get; set; }
 
         public LiveLocation? Location { get; set; }
+        public QuestJournal? Journal { get; set; }
     }
 }

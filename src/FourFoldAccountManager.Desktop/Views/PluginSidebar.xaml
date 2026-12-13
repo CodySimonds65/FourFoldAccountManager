@@ -98,8 +98,11 @@
             <DockPanel LastChildFill="True">
                 <Button x:Name="PluginListButton" DockPanel.Dock="Bottom" Margin="0" Style="{StaticResource StripButtonStyle}"
                         Click="PluginListButton_Click" ToolTip="Plugin list" AutomationProperties.Name="Plugin list" />
-                <StackPanel x:Name="StripIcons" AllowDrop="True" Background="Transparent" VerticalAlignment="Stretch"
-                            DragOver="StripIcons_DragOver" Drop="StripIcons_Drop" />
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                              PanningMode="VerticalOnly" Focusable="False" VerticalContentAlignment="Stretch">
+                    <StackPanel x:Name="StripIcons" AllowDrop="True" Background="Transparent" VerticalAlignment="Stretch"
+                                DragOver="StripIcons_DragOver" Drop="StripIcons_Drop" />
+                </ScrollViewer>
             </DockPanel>
         </Border>
     </Grid>

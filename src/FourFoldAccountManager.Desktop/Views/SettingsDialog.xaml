@@ -134,7 +134,7 @@
                                 <StackPanel Margin="8,-2,0,0">
                                     <TextBlock Text="Send live game events to plugins" FontWeight="SemiBold" />
                                     <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap"
-                                               Text="Reads battle results, skill results and scene changes from your own panels as they happen. Read-only: nothing is sent to the game. A panel already in a game starts sending events the next time its game connects." />
+                                               Text="Reads battle results, skill results and scene changes from your own panels. Only the built-in Quest Helper receives quest progress. The feed sends nothing to the game. Reconnect open panels to start receiving events." />
                                 </StackPanel>
                             </CheckBox>
                             <TextBlock x:Name="LiveFeedCountersText" Margin="28,10,0,0" TextWrapping="Wrap"

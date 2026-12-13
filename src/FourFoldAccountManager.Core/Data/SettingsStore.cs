@@ -92,6 +92,7 @@ public sealed class SettingsStore
         {
             SlotAccountIds = Array.AsReadOnly(settings.SlotAccountIds.Concat(new Guid?[5]).Take(5).ToArray()),
             XpCalculatorTargetLevels = XpCalculatorTargets.Normalize(settings.XpCalculatorTargetLevels),
+            XpFightOptions = FightPreferences.Normalize(settings.XpFightOptions),
             RevealXpOverlayTabShortcut = ValidOrDefault(settings.RevealXpOverlayTabShortcut,
                 GlobalHotkeyChord.DefaultRevealXpOverlayTab),
             ToggleDividerResizingShortcut = ValidOrDefault(settings.ToggleDividerResizingShortcut,

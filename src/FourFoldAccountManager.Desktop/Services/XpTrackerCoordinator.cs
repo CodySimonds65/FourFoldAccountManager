@@ -111,6 +111,12 @@ public sealed class XpTrackerCoordinator : IAsyncDisposable
     public PlayerProgressSnapshot? GetLatestSnapshot(Guid accountId) =>
         _active.TryGetValue(accountId, out var account) ? account.Session.DisplaySnapshot : null;
 
+    // An overlay redraw shouldn't overwrite a manual calculator refresh with an older poll.
+    internal PlayerProgressSnapshot? GetSnapshotSince(Guid accountId, DateTimeOffset since) =>
+        _active.TryGetValue(accountId, out var account) &&
+        (account.Session.LastSuccessfulAt >= since || account.Session.LastFightAt >= since)
+            ? account.Session.DisplaySnapshot : null;
+
     internal XpTrackingSession? GetSessionForTesting(Guid accountId) =>
         _active.TryGetValue(accountId, out var account) ? account.Session : null;
 
