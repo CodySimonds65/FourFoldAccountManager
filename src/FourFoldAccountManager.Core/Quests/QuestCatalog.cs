@@ -60,6 +60,10 @@ public static partial class QuestCatalog
     private static readonly Catalog Data = Load();
 
     public static IReadOnlyList<Quest> All => Data.Quests;
+    internal static bool HasEntrance(string? scene, string areaId) =>
+        scene is not null && Data.Maps.TryGetValue(scene.Trim().ToLowerInvariant(), out var map) &&
+        map.Portals.Any(portal => portal.Dungeon && portal.Target == areaId);
+
     public static Quest? Find(string? id) => Data.Quests.FirstOrDefault(q => q.Id == id);
 
     public static string MapName(string scene) => Data.Maps.GetValueOrDefault(scene)?.Name ??

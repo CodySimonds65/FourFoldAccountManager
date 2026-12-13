@@ -12,7 +12,8 @@ public sealed record ArenaRun(DateTimeOffset FinishedAt, long[] Splits, long Xp,
     public long Segment(int index) => Splits[index] - (index == 0 ? 0 : Splits[index - 1]);
 }
 
-public sealed record ArenaCategory(Guid AccountId, string AreaId, string ClassName, int PartySize);
+// Older archives omit EndsAtExit. Keep their reward-only records available for browsing.
+public sealed record ArenaCategory(Guid AccountId, string AreaId, string ClassName, int PartySize, bool EndsAtExit = false);
 
 public sealed record ArenaHistory(ArenaCategory Category, ArenaRun PersonalBest, long[] BestSegments, ArenaRun[] Recent)
 {

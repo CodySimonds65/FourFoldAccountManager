@@ -114,7 +114,12 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
             case LiveLocation location:
                 id = location.AccountId;
                 if (!_timers.TryGetValue(id, out var timer)) _timers[id] = timer = new ArenaRunTracker();
-                timer.Move(location);
+                if (timer.Move(location) is { } completed)
+                {
+                    var key = new ArenaCategory(id, completed.AreaId, completed.ClassName, _store.PartySize(id), EndsAtExit: true);
+                    _store.Record(key, completed.Run);
+                    if (id == _selected) _className = completed.ClassName;
+                }
                 break;
             case LiveBattleStarted start when _timers.TryGetValue(start.AccountId, out var active):
                 id = start.AccountId;
@@ -123,12 +128,7 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
                 break;
             case LiveBattleResult result when _timers.TryGetValue(result.AccountId, out var current):
                 id = result.AccountId;
-                if (current.Reward(result) is { } run)
-                {
-                    var key = new ArenaCategory(id, current.Area!.Id, result.ClassName!, _store.PartySize(id));
-                    _store.Record(key, run);
-                    if (id == _selected) _className = result.ClassName;
-                }
+                current.Reward(result);
                 break;
             default:
                 return;
@@ -145,7 +145,7 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
             .OrderByDescending(key => _store.Get(key)!.Recent[0].FinishedAt).ToArray();
         var area = _browse is not null ? FightCatalog.Find(_browse.AreaId) : timer?.Area;
         var name = _browse?.ClassName ?? timer?.ClassName ?? _className;
-        var key = _browse ?? categories.FirstOrDefault(candidate => candidate.PartySize == party &&
+        var key = _browse ?? categories.FirstOrDefault(candidate => candidate.EndsAtExit && candidate.PartySize == party &&
             (area is null || area.Id == candidate.AreaId) &&
             (name is null ? timer?.StartedAt is null :
                 string.Equals(candidate.ClassName, name, StringComparison.OrdinalIgnoreCase)));
@@ -156,7 +156,10 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
             _feed.State != "active" ? "The live game feed is unavailable." :
             timer is null ? "Waiting for a live location. Open or reconnect this account." :
             _browse is not null ? "Viewing past results. The next live run will appear automatically." :
-            timer.StartedAt is not null ? "Timing from first fight to final reward, including travel." :
+            timer.AwaitingExit ? (timer.Area!.IsArena
+                ? "All fights won. Return through the arena entrance portal to finish."
+                : "All fights won. Exit the dungeon to finish.") :
+            timer.StartedAt is not null ? "Timing from the first fight through the exit portal." :
             timer.Notice ?? "Set party size before the first fight. Arenas and dungeons are timed automatically.";
         _view.Show(_selected, party, name ?? key?.ClassName, status, _store.StorageError, timer, area, history, categories, _browse);
     }

@@ -1,9 +1,12 @@
 using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.LiveFeed;
+using FourFoldAccountManager.Core.Quests;
 
 namespace FourFoldAccountManager.Core.Timing;
 
-// One game panel. The clock runs from the first battle start through the final reward, including
+public sealed record CompletedRun(string AreaId, string ClassName, ArenaRun Run);
+
+// One game panel. The clock runs from the first battle start through the exit portal, including
 // walking between fights. Merely entering or waiting in an arena lobby doesn't start the clock.
 public sealed class ArenaRunTracker
 {
@@ -25,8 +28,11 @@ public sealed class ArenaRunTracker
     public IReadOnlyList<long> Splits => _splits;
     public string? Notice { get; private set; }
 
-    public void Move(LiveLocation location)
+    public bool AwaitingExit => StartedAt.HasValue && Wins == Area?.Encounters.Count;
+
+    public CompletedRun? Move(LiveLocation location)
     {
+        if (AwaitingExit && location.At < _lastReward) return null;
         var area = FightCatalog.Find(location.Scene);
         // Some fights have no specific scene id. Keep the area that led into the battle.
         _location = area ?? (location.InBattle ? _location : null);
@@ -40,14 +46,29 @@ public sealed class ArenaRunTracker
                     e.Id.StartsWith(location.Scene?.Trim() + "_battle_", StringComparison.OrdinalIgnoreCase))?.Floor
                 : null;
         }
-        if (StartedAt.HasValue && _location?.Id != Area?.Id)
-            Cancel("Left the area before the final win.");
+        if (StartedAt is { } start && Area is { } active)
+        {
+            var atEntrance = !location.InBattle && (!active.IsArena || !location.InArenaRoom) &&
+                QuestCatalog.HasEntrance(location.Scene, active.Id);
+            if (atEntrance && AwaitingExit)
+            {
+                _splits.Add((location.At - start).Ticks / TimeSpan.TicksPerMillisecond);
+                var run = new ArenaRun(location.At, _splits.ToArray(), Xp, Silver);
+                var completed = new CompletedRun(active.Id, ClassName!, run);
+                Cancel(null);
+                Area = _location;
+                return completed;
+            }
+            if (atEntrance || _location?.Id != active.Id)
+                Cancel(AwaitingExit ? "Left without returning to the entrance." : "Left the area before the final win.");
+        }
         if (StartedAt is null) Area = _location;
+        return null;
     }
 
     public void StartBattle(DateTimeOffset at)
     {
-        if (_location is not { } area || at <= _lastReward) return;
+        if (AwaitingExit || _location is not { } area || at <= _lastReward) return;
         var floor = _encounter?.Floor ?? _roomFloor;
         if (StartedAt.HasValue && floor.HasValue && floor != area.Encounters[Wins].Floor)
             Cancel("Floor changed before all fights were won.");
@@ -66,12 +87,12 @@ public sealed class ArenaRunTracker
         _battleStarted = at;
     }
 
-    public ArenaRun? Reward(LiveBattleResult result)
+    public void Reward(LiveBattleResult result)
     {
         // A battle end can be a loss or an escape. Only one reward following a start counts.
         if (StartedAt is not { } start || Area is not { } area ||
             _battleStarted is not { } battle || result.At < battle || result.At <= _lastReward)
-            return null;
+            return;
 
         _battleStarted = null;
         _lastReward = result.At;
@@ -79,14 +100,14 @@ public sealed class ArenaRunTracker
             (ClassName is not null && !string.Equals(ClassName, result.ClassName, StringComparison.OrdinalIgnoreCase)))
         {
             Cancel("A run needs one class from start to finish.");
-            return null;
+            return;
         }
 
         // A player can choose the order of fights on a floor. Never advance twice for a named fight.
         if (_pending is not null && !_cleared.Add(_pending.Id))
         {
             Cancel("Repeated fight. Start a new run.");
-            return null;
+            return;
         }
 
         ClassName = result.ClassName;
@@ -97,11 +118,6 @@ public sealed class ArenaRunTracker
         // Flat dungeons have just one floor, so use a split per fight there.
         if (!area.IsArena || complete || area.Encounters[Wins - 1].Floor != area.Encounters[Wins].Floor)
             _splits.Add((result.At - start).Ticks / TimeSpan.TicksPerMillisecond);
-
-        if (!complete) return null;
-        var run = new ArenaRun(result.At, _splits.ToArray(), Xp, Silver);
-        Cancel(null);
-        return run;
     }
 
     public void Cancel(string? reason)

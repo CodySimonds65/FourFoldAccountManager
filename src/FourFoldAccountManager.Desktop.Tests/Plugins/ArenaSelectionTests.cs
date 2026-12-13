@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Data;
 using FourFoldAccountManager.Core.LiveFeed;
 using FourFoldAccountManager.Core.Models;
@@ -12,6 +13,48 @@ namespace FourFoldAccountManager.Desktop.Tests.Plugins;
 
 public sealed class ArenaSelectionTests
 {
+    [Fact]
+    public void ArenaClockKeepsRunningOnTheLastFloorUntilTheLobbyLoads() => WpfTestHost.Run(() =>
+    {
+        var folder = Directory.CreateTempSubdirectory("fourfold-arena-exit-");
+        try
+        {
+            using var runs = new ArenaPlugin(new LocalDataPaths(folder.FullName));
+            var account = AccountProfile.Create("Runner");
+            var id = account.Id;
+            runs.SetAccounts([account]);
+            runs.SetEnabled(true);
+            runs.SelectAccount(id, "Scout");
+            runs.OnLiveEvent(new LiveStatus("active", null));
+            var at = DateTimeOffset.UtcNow.AddMinutes(-1);
+            var arena = FightCatalog.Find("coldwoods_arena")!;
+            foreach (var fight in arena.Encounters)
+            {
+                runs.OnLiveEvent(LiveFeedPayloads.Location(id, fight.Id, at));
+                runs.OnLiveEvent(new LiveBattleStarted(id, 2, at));
+                at = at.AddSeconds(1);
+                runs.OnLiveEvent(new LiveBattleResult(id, 1, 5, 10, false, 2, "Scout", null,
+                    new StatGains(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), at));
+                at = at.AddSeconds(1);
+            }
+            runs.OnLiveEvent(LiveFeedPayloads.Location(id, arena.Id + "_dungeon", at));
+            runs.Opened();
+            var panel = Assert.IsType<ArenaPanel>(runs.Panel);
+            Assert.Contains("arena entrance portal", panel.StatusText.Text);
+            Assert.Empty(panel.HistoryList.Items);
+            Assert.False(panel.PartyPicker.IsEnabled);
+            runs.OnLiveEvent(LiveFeedPayloads.Location(id, arena.Id, at.AddSeconds(6)));
+            runs.Opened();
+            Assert.Equal("0:50.00", panel.BestText.Text);
+            Assert.True(panel.PartyPicker.IsEnabled);
+            Assert.Equal(9, panel.SplitList.Items.Count);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    });
+
     [Fact]
     public void TabAndGridChangesFollowTheGameWithoutRestartingEitherTimer() => WpfTestHost.Run(() =>
     {
@@ -61,16 +104,23 @@ public sealed class ArenaSelectionTests
 
             runs.FollowGame(PanelTabPolicy.Close(tabs, 0), first.Id);
             Assert.Equal(second.Id, panel.AccountPicker.SelectedValue);
-            Assert.Equal("0:20.00", panel.BestText.Text);
-            Assert.Equal(2, panel.SplitList.Items.Count);
+            Assert.Empty(panel.HistoryList.Items);
+            Assert.Equal("Exit · 2 / 2 wins", panel.ProgressText.Text);
+            runs.OnLiveEvent(LiveFeedPayloads.Location(second.Id, "bleakwoods_d4", at.AddSeconds(27)));
+            runs.Opened();
+            Assert.Equal("0:24.00", panel.BestText.Text);
+            Assert.Equal(3, panel.SplitList.Items.Count);
             Assert.Contains("55 XP", panel.RewardText.Text);
             runs.FollowGame(PanelSettings.Default, first.Id);
             Win(first.Id, "bellroot_a4_battle_02", 25, 30, 10);
             Win(first.Id, "bellroot_a4_battle_03", 32, 40, 20);
             runs.Opened();
             Assert.Equal(first.Id, panel.AccountPicker.SelectedValue);
-            Assert.Equal("0:40.00", panel.BestText.Text);
-            Assert.Equal(3, panel.SplitList.Items.Count);
+            Assert.Empty(panel.HistoryList.Items);
+            runs.OnLiveEvent(LiveFeedPayloads.Location(first.Id, "bellroot_a4", at.AddSeconds(45)));
+            runs.Opened();
+            Assert.Equal("0:45.00", panel.BestText.Text);
+            Assert.Equal(4, panel.SplitList.Items.Count);
             Assert.Equal(0, pickerRequests);
         }
         finally

@@ -82,7 +82,7 @@ public sealed class ArenaStore : IDisposable
             entry.Recent is not { Length: > 0 and <= ArenaHistory.HistoryLimit } || entry.BestSegments is null)
             return false;
 
-        var count = ArenaHistory.Stages(area).Length;
+        var count = ArenaHistory.Stages(area).Length + (key.EndsAtExit ? 1 : 0);
         bool ValidRun(ArenaRun? run) =>
             run is { Splits: not null, Xp: >= 0, Silver: >= 0 } && run.Splits.Length == count &&
             run.Splits[0] >= 0 && run.Splits.SequenceEqual(run.Splits.Order()) && run.Total <= TimeSpan.MaxValue.TotalMilliseconds;

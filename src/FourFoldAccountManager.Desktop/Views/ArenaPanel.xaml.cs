@@ -74,7 +74,8 @@ public partial class ArenaPanel : UserControl
         PartyPicker.SelectedItem = party;
         PartyPicker.IsEnabled = account.HasValue && !running && selected is null;
         var options = categories.Select(key => new HistoryOption(key,
-            $"{FightCatalog.Find(key.AreaId)?.Name} · {key.ClassName} · {key.PartySize}p")).ToList();
+            $"{FightCatalog.Find(key.AreaId)?.Name} · {key.ClassName} · {key.PartySize}p" +
+            (key.EndsAtExit ? "" : " · Final reward"))).ToList();
         options.Insert(0, new HistoryOption(null, "Follow current run"));
         HistoryPicker.ItemsSource = options;
         HistoryPicker.SelectedItem = options.FirstOrDefault(item => item.Category == selected) ?? options[0];
@@ -90,7 +91,8 @@ public partial class ArenaPanel : UserControl
         UpdateTime();
         if (running && area is not null && tracker is not null)
         {
-            var floor = area.IsArena ? $"Floor {area.Encounters[tracker.Wins].Floor} · " : "";
+            var floor = tracker.AwaitingExit ? "Exit · " :
+                area.IsArena ? $"Floor {area.Encounters[tracker.Wins].Floor} · " : "";
             ProgressText.Text = $"{floor}{tracker.Wins} / {area.Encounters.Count} wins";
             RewardText.Text = Rewards(tracker.Xp, tracker.Silver);
         }
@@ -131,7 +133,7 @@ public partial class ArenaPanel : UserControl
             var brush = delta switch { < 0 => "Brush.AccentGreen", > 0 => "Brush.Danger", _ => "Brush.TextMuted" };
             return new
             {
-                Stage = stages[index],
+                Stage = index == stages.Length ? "Exit" : stages[index].ToString(),
                 Split = Format(split),
                 Delta = delta is null ? "—" : (delta < 0 ? "−" : "+") + Format(Math.Abs(delta.Value)),
                 Color = (Brush)FindResource(brush),

@@ -371,7 +371,7 @@ internal sealed class LiveGameFeed : IAsyncDisposable
                         continue;
                     case SceneLoaded scene:
                         account.SawScene = true;
-                        account.Location = LiveFeedPayloads.Location(tapEvent.AccountId, scene.Scene, tapEvent.At);
+                        account.Location = LiveFeedPayloads.Location(tapEvent.AccountId, scene, tapEvent.At);
                         break;
                     case BattleResult battle:
                         _reconciler.RecordResult(tapEvent.AccountId, tapEvent.At, battle.ClassName, battle.ExpGained);

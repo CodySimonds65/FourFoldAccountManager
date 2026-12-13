@@ -29,7 +29,10 @@ public enum SkillOutcome
 
 public sealed record SkillResult(string? SkillName, SkillOutcome Outcome, int TargetsAffected, string? Reason) : GameEvent;
 
-public sealed record SceneLoaded(string Scene) : GameEvent;
+public sealed record SceneLoaded(string Scene) : GameEvent
+{
+    internal bool InArenaRoom { get; init; }
+}
 
 // Failed logins are recognized too: they still prove the message id matches, which the canary needs.
 public sealed record LoggedIn(bool Success) : GameEvent;

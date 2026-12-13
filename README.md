@@ -37,7 +37,7 @@ The offline catalog covers 573 fights across 68 dungeons and five arenas, includ
 
 ### Runs
 
-In tabbed mode, Arena Runs follows the active game tab. Set the party size before starting. The clock starts with the first battle and stops on the final reward. Travel between fights counts. Arenas split by floor and dungeons split by fight. Records are separate for each account, area, class and party size. Browse the last ten clears or compare a live run with the personal best and the sum of the fastest segments.
+In tabbed mode, Arena Runs follows the active game tab. Set the party size before starting. The clock starts with the first battle. After the last win, exit the dungeon or return through the arena entrance portal to stop it. Arenas split by floor and dungeons by fight, with a separate Exit split for the return trip. Earlier times are listed under **Final reward** and kept separate from exit-based personal bests. Records are separate for each account, area, class and party size. Browse the last ten clears or compare a live run with the personal best and the sum of the fastest segments.
 
 ### Quests
 
