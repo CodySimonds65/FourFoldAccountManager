@@ -1,3 +1,4 @@
+using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Tracking;
 using Xunit;
 
@@ -22,6 +23,38 @@ public sealed class PlayerProfileHtmlParserTests
         <div class="social-game-stat"><span>Location</span><strong> Arena </strong></div>
         </div>
         """;
+
+    [Fact]
+    public void LevelExpSuppliesBothXpToNextLevelAndClassComparison()
+    {
+        var snapshot = PlayerProfileHtmlParser.Parse("""
+            <div class="social-profile-identity"><h1>Alice</h1></div>
+            <div class="social-class-panels"><article class="social-loadout-card">
+            <div class="social-loadout-head">
+                <span>Active class</span><h3>Harvest Soldier</h3><strong>Level 100</strong>
+            </div>
+            <div class="social-loadout-vitals">
+                <span>HP <strong>5,364 / 6,550</strong></span><span>SP <strong>550 / 550</strong></span>
+                <span>Lifetime EXP <strong>1,678,116</strong></span>
+                <span>Level EXP <strong>11,616 / 50,500</strong></span>
+            </div>
+            <div class="social-stat-strip">
+                <span>ATT<strong>74</strong></span><span>MAG<strong>20</strong></span>
+                <span>SKL<strong>64</strong></span><span>SPD<strong>51</strong></span>
+                <span>DEF<strong>51</strong></span><span>RES<strong>35</strong></span><span>LCK<strong>34</strong></span>
+            </div>
+            </article></div>
+            """);
+
+        var session = new XpTrackingSession();
+        session.ApplySnapshot(snapshot, DateTimeOffset.UnixEpoch);
+
+        Assert.Empty(snapshot.InvalidClasses);
+        Assert.Equal(38_884, session.XpUntilNextLevel);
+        var comparison = ClassComparisonDisplayState.FromSnapshot(snapshot);
+        Assert.True(comparison.IsAvailable, comparison.Status);
+        Assert.Equal(9, comparison.Rows.Count);
+    }
 
     [Fact]
     public void AChangedGameStatsStripNeverBreaksTheClasses()
