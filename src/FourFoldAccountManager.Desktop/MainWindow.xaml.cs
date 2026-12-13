@@ -2027,9 +2027,10 @@ public partial class MainWindow : Window
         if (playResult == PlayInBrowserResult.Activated)
         {
             SetSlotStatus(slot, "Waiting for in-game sign-in. Click or type in the game to take over.", StatusTone.Info);
-            if (!await new InGameSignIn(view).TrySubmitAsync(credentials))
+            var signIn = new InGameSignIn(view);
+            if (!await signIn.TrySubmitAsync(credentials))
             {
-                SetSlotStatus(slot, "Check the game and finish sign-in manually if needed.", StatusTone.Warning);
+                SetSlotStatus(slot, $"{signIn.ManualReason} Finish sign-in manually.", StatusTone.Warning);
                 return AssignedAccountStartResult.ManualActionRequired;
             }
 

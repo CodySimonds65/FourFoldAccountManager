@@ -13,6 +13,7 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
     private readonly CoreWebView2 _core = view.CoreWebView2;
     private CanvasBounds? _canvas;
     private bool _interrupted;
+    public string ManualReason { get; private set; } = "Check this profile's saved login.";
 
     internal static bool IsGamePage(string source) =>
         Uri.TryCreate(source, UriKind.Absolute, out var uri) &&
@@ -31,6 +32,7 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
         _core.NavigationStarting += Navigating;
         try
         {
+            ManualReason = "Could not confirm the in-game login screen.";
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
             while (!timeout.IsCancellationRequested && !_interrupted)
             {
@@ -46,21 +48,28 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
             // A covered tab may not have keyboard focus. Keep input inside its WebView.
             await SetFocusAsync(true);
             emulatingFocus = true;
-            if (!(await ReadScreenAsync()).HasPasswordPrompt) return false;
+            // Unity may render one login frame while it is still switching scenes.
+            await Task.Delay(250);
+            if (!await WaitForScreenAsync(screen => screen.HasPasswordPrompt)) return false;
 
+            ManualReason = "Could not focus the in-game login fields.";
             await ClickAsync(.558);
             await ClearFieldAsync();
             await TypeAsync(saved.Username);
             await ClickAsync(.620);
-            if (!(await ReadScreenAsync()).HasPasswordPrompt) return false;
+            ManualReason = "Could not confirm an empty password field.";
+            if (!await WaitForScreenAsync(screen => screen.HasPasswordPrompt)) return false;
 
+            ManualReason = "Could not verify password masking. No password was entered.";
             await TypeAsync("WWWW");
-            var masked = (await ReadScreenAsync()).HasMaskedProbe;
+            var masked = await WaitForScreenAsync(screen => screen.HasMaskedProbe);
             await ClearFieldAsync();
-            if (!masked || !(await ReadScreenAsync()).HasPasswordPrompt) return false;
+            if (!masked || !await WaitForScreenAsync(screen => screen.HasPasswordPrompt)) return false;
 
+            ManualReason = "Check the in-game password field before signing in.";
             await TypeAsync(saved.Password);
-            if (!(await ReadScreenAsync()).HasPasswordMarks) return false;
+            if (!await WaitForScreenAsync(screen => screen.HasPasswordMarks)) return false;
+            ManualReason = "The game did not leave the sign-in screen.";
             await ClickAsync(.744);
 
             // Move the pointer off the button and ignore a single transitional frame.
@@ -77,6 +86,7 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
         catch (Exception)
         {
             // Never surface browser input or exception details in the UI or logs.
+            if (_interrupted) ManualReason = "Automatic sign-in paused after input or navigation.";
             return false;
         }
         finally
@@ -102,7 +112,21 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
     private Task<string> SetFocusAsync(bool enabled) =>
         _core.CallDevToolsProtocolMethodAsync("Emulation.setFocusEmulationEnabled", JsonSerializer.Serialize(new { enabled }));
 
-    private sealed record CanvasBounds(double X, double Y, double Width, double Height, double PageWidth, double PageHeight);
+    internal sealed record CanvasBounds(double X, double Y, double Width, double Height, double PageWidth, double PageHeight)
+    {
+        public Int32Rect ToPixels(int pixelWidth, int pixelHeight)
+        {
+            var scaleX = pixelWidth / PageWidth;
+            var scaleY = pixelHeight / PageHeight;
+            // innerWidth/Height are integer CSS pixels. A fractional canvas edge can round
+            // one physical pixel past the screenshot, which makes WPF CopyPixels throw.
+            var left = Math.Clamp((int)Math.Round(X * scaleX), 0, pixelWidth);
+            var top = Math.Clamp((int)Math.Round(Y * scaleY), 0, pixelHeight);
+            var right = Math.Clamp((int)Math.Round((X + Width) * scaleX), left, pixelWidth);
+            var bottom = Math.Clamp((int)Math.Round((Y + Height) * scaleY), top, pixelHeight);
+            return new Int32Rect(left, top, right - left, bottom - top);
+        }
+    }
 
     private async Task<CanvasBounds?> GetCanvasAsync(bool requireFocus = false)
     {
@@ -128,17 +152,24 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
         await _core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream);
         stream.Position = 0;
         var frame = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        var scaleX = frame.PixelWidth / canvas.PageWidth;
-        var scaleY = frame.PixelHeight / canvas.PageHeight;
-        return new GameLoginScreen(frame, new Int32Rect((int)Math.Round(canvas.X * scaleX),
-            (int)Math.Round(canvas.Y * scaleY), (int)Math.Round(canvas.Width * scaleX),
-            (int)Math.Round(canvas.Height * scaleY)));
+        return new GameLoginScreen(frame, canvas.ToPixels(frame.PixelWidth, frame.PixelHeight));
     }
 
     private async Task<GameLoginScreen> ReadScreenAsync()
     {
         await CheckTargetAsync();
         return await CaptureAsync(_canvas!);
+    }
+
+    private async Task<bool> WaitForScreenAsync(Func<GameLoginScreen, bool> ready)
+    {
+        // Wait for Unity to repaint a slow tab without retyping or resubmitting anything.
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            if (ready(await ReadScreenAsync())) return true;
+            await Task.Delay(120);
+        }
+        return false;
     }
 
     private async Task CheckTargetAsync(bool requireFocus = false)

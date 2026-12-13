@@ -8,6 +8,24 @@ namespace FourFoldAccountManager.Desktop.Tests.Services;
 
 public sealed class InGameSignInTests
 {
+    [Fact]
+    public void FractionalDesktopScaleKeepsLetterboxedCanvasInsideTheCapturedFrame()
+    {
+        // At 150% scaling WebView2 rounds innerWidth down, but the canvas CSS width is fractional.
+        var canvas = new InGameSignIn.CanvasBounds(0, 20.416667938232422, 957.3333740234375, 538.5, 957, 579);
+        var rect = canvas.ToPixels(1436, 869);
+        Assert.Equal(new Int32Rect(0, 31, 1436, 808), rect);
+        var frame = BitmapSource.Create(1436, 869, 96, 96, PixelFormats.Bgr32, null, new int[1436 * 869], 1436 * 4);
+        Assert.False(new GameLoginScreen(frame, rect).HasLoginForm);
+    }
+
+    [Fact]
+    public void RoundsEachEdgeSeparatelyForAnInsetCanvas()
+    {
+        var canvas = new InGameSignIn.CanvasBounds(10.25, 20.25, 700.25, 400.25, 900, 500);
+        Assert.Equal(new Int32Rect(15, 30, 1051, 601), canvas.ToPixels(1350, 750));
+    }
+
     [Theory]
     [InlineData("https://fourfoldonline.com/WebGL/Desktop/", true)]
     [InlineData("https://fourfoldonline.com/WebGL/Desktop/?v=1", true)]
