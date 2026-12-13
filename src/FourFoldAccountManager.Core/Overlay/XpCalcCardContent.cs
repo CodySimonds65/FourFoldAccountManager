@@ -16,7 +16,10 @@ public sealed record XpCalcCardContent(
 
     public const string TargetReached = "Target reached";
 
-    public static XpCalcCardContent FromSnapshot(PlayerProgressSnapshot? snapshot, long? savedTargetLevel)
+    public string? FightLine { get; init; }
+
+    public static XpCalcCardContent FromSnapshot(PlayerProgressSnapshot? snapshot, long? savedTargetLevel,
+        FightOptions? options = null, FightProgress? progress = null)
     {
         if (snapshot is null)
         {
@@ -52,6 +55,17 @@ public sealed record XpCalcCardContent(
         var levels = projected.LevelsRemaining;
         var remaining = string.Create(CultureInfo.InvariantCulture,
             $"{projected.RemainingXpText} XP · {levels} {(levels == 1 ? "level" : "levels")} to go");
-        return new XpCalcCardContent(true, targetLine, remaining, string.Empty, target);
+        var content = new XpCalcCardContent(true, targetLine, remaining, string.Empty, target);
+        if (FightCountdown.Calculate(projected.Projection!, options ?? new FightOptions(), progress) is not { } plan)
+            return content;
+
+        var destination = plan.Area.IsArena
+            ? $"F{plan.Floor} · fight {plan.FightOnFloor}"
+            : $"fight {plan.FinalIndex + 1}";
+        return content with
+        {
+            RemainingLine = $"{projected.RemainingXpText} XP · {plan.Fights:N0} {(plan.Fights == 1 ? "fight" : "fights")}",
+            FightLine = $"{plan.Area.Name} · {destination}"
+        };
     }
 }

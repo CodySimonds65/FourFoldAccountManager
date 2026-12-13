@@ -78,16 +78,23 @@
     </DataTemplate>
     <DataTemplate DataType="{x:Type views:XpCalcCardData}">
         <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-            <Grid VerticalAlignment="Center">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{Binding HeaderText}" FontSize="10" FontWeight="SemiBold"
                            Foreground="{DynamicResource Brush.TextSecondary}" />
-                <TextBlock Grid.Row="1" Text="{Binding LineText}" FontSize="14" FontWeight="Bold"
+                <TextBlock Text="{Binding LineText}" FontSize="14" FontWeight="Bold"
                            Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.AccentGold}" />
-            </Grid>
+                <TextBlock Text="{Binding Content.FightLine}" FontSize="10" Foreground="{DynamicResource Brush.TextSecondary}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Content.FightLine}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
         </Viewbox>
     </DataTemplate>
     <DataTemplate DataType="{x:Type views:PluginCardData}">

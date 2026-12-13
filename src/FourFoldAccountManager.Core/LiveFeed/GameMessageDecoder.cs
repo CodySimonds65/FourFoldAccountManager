@@ -5,7 +5,7 @@ namespace FourFoldAccountManager.Core.LiveFeed;
 
 // Turns one WebSocket frame (a Mirror batch) into the allowlisted events. Anything not on the allowlist is skipped
 // without reading past its id (an RPC: past its function hash). Allowlisted messages are parsed strictly: every field
-// in order, the payload consumed exactly, values in range. One that fails is a Failure, never an event.
+// in order, the payload consumed exactly, values in range. Optional journal errors are isolated from XP.
 public static partial class GameMessageDecoder
 {
     // Exact signatures and type names from the decompiled game. Mirror hashes these strings, so they must match
@@ -25,6 +25,9 @@ public static partial class GameMessageDecoder
     public const string LoadSceneSignature =
         "System.Void SimpleScenePlayer::TargetLoadScene(Mirror.NetworkConnectionToClient,System.String,System.String,UnityEngine.Vector2,System.Int32,System.Boolean)";
 
+    public const string QuestJournalSignature =
+        "System.Void Game.Quests.PlayerQuestState::TargetJournal(Mirror.NetworkConnection,System.String,System.Boolean)";
+
     public const string RpcMessageType = "Mirror.RpcMessage";
     public const string AuthResponseType = "Game.Auth.AuthResponseMessage";
     public const string ModerationDisconnectType = "Game.Auth.ModerationDisconnectMessage";
@@ -42,6 +45,7 @@ public static partial class GameMessageDecoder
     private static readonly ushort BattleResultHash = MirrorHash.FunctionHash(BattleResultSignature);
     private static readonly ushort SkillResultHash = MirrorHash.FunctionHash(SkillResultSignature);
     private static readonly ushort LoadScene = MirrorHash.FunctionHash(LoadSceneSignature);
+    private static readonly ushort QuestJournalHash = MirrorHash.FunctionHash(QuestJournalSignature);
 
     private enum Outcome
     {
@@ -106,7 +110,7 @@ public static partial class GameMessageDecoder
                 reader.ReadByte();    // component index
                 hash = reader.ReadUShort();
                 if (hash != OpenHud && hash != CloseHud && hash != BattleResultHash && hash != SkillResultHash &&
-                    hash != LoadScene)
+                    hash != LoadScene && hash != QuestJournalHash)
                 {
                     return Outcome.Ignored;
                 }
@@ -139,7 +143,7 @@ public static partial class GameMessageDecoder
         }
         catch (MirrorFormatException)
         {
-            return Outcome.Failed;
+            return id == RpcMessageId && hash == QuestJournalHash ? Outcome.Malformed : Outcome.Failed;
         }
     }
 
@@ -163,6 +167,10 @@ public static partial class GameMessageDecoder
         else if (hash == SkillResultHash)
         {
             result = ParseSkillResult(ref reader);
+        }
+        else if (hash == QuestJournalHash)
+        {
+            result = QuestJournalUpdated.Read(ref reader);
         }
         else
         {

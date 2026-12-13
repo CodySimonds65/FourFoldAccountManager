@@ -79,6 +79,7 @@ public partial class MainWindow : Window
     private bool _allowClose;
     private CancellationTokenSource? _profileReadCancellation;
     private long _profileReadGeneration;
+    private DateTimeOffset _calculatorReadStarted;
 
     public MainWindow()
     {
@@ -102,10 +103,13 @@ public partial class MainWindow : Window
         // Floating cards hide while FourFold is minimized and come back when it is restored.
         StateChanged += (_, _) => _floatingCards.SetHidden(WindowState == WindowState.Minimized);
         GlobalOverlayLayer.BoundsCommitted += OverlayLayer_BoundsCommitted;
-        _plugins = new BuiltInPluginSet(_timer);
+        _plugins = new BuiltInPluginSet(_timer, paths);
         _plugins.XpTracker.View.ItemsSource = _xpTrackerRows;
         _plugins.Stats.View.SetAccounts(_accounts);
         _plugins.XpCalc.View.SetAccounts(_accounts);
+        _plugins.Arena.SetAccounts(_accounts);
+        _plugins.Quests.SetAccounts(_accounts);
+        _plugins.Quests.MarkerChanged += RefreshQuestMarker;
         _plugins.XpTracker.View.LinkRequested += accountId =>
         {
             AccountsListBox.SelectedItem = _accounts.FirstOrDefault(account => account.Id == accountId);
@@ -125,6 +129,10 @@ public partial class MainWindow : Window
         _plugins.XpCalc.RefreshRequested += () => _ = RefreshSelectedProfileAsync();
         _plugins.XpCalc.View.TargetLevelChanged += (accountId, targetLevel) =>
             _ = SaveXpTargetLevelAsync(accountId, targetLevel);
+        _plugins.XpCalc.View.FightOptionsChanged += (accountId, options) =>
+            _ = SaveFightOptionsAsync(accountId, options);
+        _plugins.Arena.AccountSelectionRequested += SelectAccountFromPlugin;
+        _plugins.Quests.AccountSelectionRequested += SelectAccountFromPlugin;
         _plugins.Stats.View.AccountSelectionRequested += SelectAccountFromPlugin;
         _plugins.XpCalc.View.AccountSelectionRequested += SelectAccountFromPlugin;
         _plugins.Timer.ShortcutChangeRequested += TimerPlugin_ShortcutChangeRequested;
@@ -305,6 +313,7 @@ public partial class MainWindow : Window
             ReplaceAccounts(await _accountStore.LoadAsync());
             _panelSettings = await _settingsStore.LoadAsync();
             _liveFeed.SetEnabled(_panelSettings.LiveGameFeed);
+            ApplyGuideSettings();
             try
             {
                 var apiOptions = LeaderboardApiOptions.FromEnvironment();
@@ -727,6 +736,8 @@ public partial class MainWindow : Window
             await SaveAccountsAsync();
             await RebuildPanelAsync(closeExistingViews: false);
             await _xpTracker.RemoveAccountDataAsync(account.Id);
+            _plugins.Quests.RemoveAccount(account.Id);
+            _plugins.Arena.RemoveAccount(account.Id);
             UpdateAccountActions();
             GlobalStatusText.Text = $"Removed {account.Label} and cleared its browser data.";
         }
@@ -785,6 +796,7 @@ public partial class MainWindow : Window
 
         try
         {
+            var readStarted = DateTimeOffset.UtcNow;
             var result = await _playerProfileService.ReadAsync(
                 account.Id,
                 username,
@@ -798,8 +810,11 @@ public partial class MainWindow : Window
             if (result.Snapshot is not null)
             {
                 _plugins.Stats.View.SetSnapshot(account, result.Snapshot);
-                _plugins.XpCalc.View.SetSnapshot(account, result.Snapshot,
-                    XpCalculatorTargets.Get(_panelSettings, account.Id));
+                _calculatorReadStarted = result.IsSuccess ? readStarted : DateTimeOffset.MinValue;
+                _plugins.XpCalc.View.SetSnapshot(account,
+                    _xpTracker.GetSnapshotSince(account.Id, _calculatorReadStarted) ?? result.Snapshot,
+                    XpCalculatorTargets.Get(_panelSettings, account.Id), FightPreferences.Get(_panelSettings, account.Id),
+                    _fightProgress.Get(account.Id));
             }
 
             if (!result.IsSuccess)
@@ -837,6 +852,8 @@ public partial class MainWindow : Window
             : "Select Refresh to load the selected profile.";
         _plugins.Stats.View.SetSelectedAccount(account);
         _plugins.XpCalc.View.SetSelectedAccount(account);
+        _plugins.Quests.SelectAccount(account?.Id);
+        SelectArenaAccount(account);
         _plugins.Stats.View.ClearSnapshot(message);
         _plugins.XpCalc.View.ClearSnapshot(message);
     }
@@ -865,6 +882,7 @@ public partial class MainWindow : Window
         PluginSidebar.Render(_panelSettings);
         if (refreshEffects)
         {
+            ApplyGuideSettings();
             _shortcuts?.ApplyPluginStates(_panelSettings);
             RefreshPlainKeyBindings();
             UpdateTimerHotkeys();
@@ -908,6 +926,19 @@ public partial class MainWindow : Window
         {
             UpdateTimerHotkeys();
             GlobalStatusText.Text = "The Timer shortcut could not be saved.";
+        }
+    }
+
+    private async Task SaveFightOptionsAsync(Guid accountId, FightOptions options)
+    {
+        try
+        {
+            await UpdateSettingsAsync(settings => FightPreferences.WithOptions(settings, accountId, options));
+            RefreshTrackerRows();
+        }
+        catch
+        {
+            GlobalStatusText.Text = "The XP calculator fight settings could not be saved.";
         }
     }
 
@@ -1612,6 +1643,12 @@ public partial class MainWindow : Window
 
     private void RefreshTrackerRows()
     {
+        if (!_shutdownStarted && SelectedAccount is { } selected)
+        {
+            SelectArenaAccount(selected);
+            _plugins.XpCalc.View.UpdateProgress(selected.Id, _xpTracker.GetSnapshotSince(selected.Id, _calculatorReadStarted),
+                _fightProgress.Get(selected.Id));
+        }
         var states = _xpTracker.GetStates().ToDictionary(state => state.AccountId);
         var accountRows = new List<OverlayTrayAccountRow>();
         var editing = OverlaysShown && _overlayEditing;
@@ -1773,7 +1810,8 @@ public partial class MainWindow : Window
                 StatsCardContent.FromSnapshot(_xpTracker.GetLatestSnapshot(statsAccountId))),
             OverlayAddOnKind.XpCalc when accountId is { } calcAccountId => new XpCalcCardData(accountLabel, isStale,
                 XpCalcCardContent.FromSnapshot(_xpTracker.GetLatestSnapshot(calcAccountId),
-                    XpCalculatorTargets.Get(_panelSettings, calcAccountId))),
+                    XpCalculatorTargets.Get(_panelSettings, calcAccountId), FightPreferences.Get(_panelSettings, calcAccountId),
+                    _fightProgress.Get(calcAccountId))),
             OverlayAddOnKind.Timer => _timer.Display,
             _ => null
         };
@@ -2927,6 +2965,8 @@ public partial class MainWindow : Window
         content.Children.Add(browserHost);
         var slot = new PanelSlotCard(slotIndex, root, header, relaunchButton, accountPicker, accountLabel, status, browserHost,
             placeholder, emptyTitle, emptyDescription, adjustmentOverlay, widthSlider, heightSlider);
+        Panel.SetZIndex(slot.Guide, 10);
+        browserHost.Children.Add(slot.Guide);
         widthSlider.ValueChanged += (_, _) => ScheduleViewportSizeUpdate(slot);
         heightSlider.ValueChanged += (_, _) => ScheduleViewportSizeUpdate(slot);
         resetViewButton.Click += (_, _) => SetViewportSliderValues(slot, GameViewportSize.Default);
@@ -3083,6 +3123,7 @@ public partial class MainWindow : Window
         Panel.SetZIndex(view, 0);
 
         slot.View = view;
+        slot.Guide.Show(view, _plugins.Quests.GetMarker(accountId));
         slot.Placeholder.Visibility = Visibility.Collapsed;
         UpdateSlotPresentation(slot);
         UpdateManageSlotsButton();
@@ -3157,6 +3198,7 @@ public partial class MainWindow : Window
 
         await _browserSessions.CloseViewAsync(accountId);
         _openAccountIds.Remove(accountId);
+        EndGuideSession(accountId);
         if (!preserveFailure)
         {
             _failedAccountIds.Remove(accountId);
@@ -3177,6 +3219,7 @@ public partial class MainWindow : Window
         foreach (var accountId in _openAccountIds.ToArray())
         {
             await _browserSessions.CloseViewAsync(accountId);
+            EndGuideSession(accountId);
         }
 
         _openAccountIds.Clear();
@@ -3197,6 +3240,7 @@ public partial class MainWindow : Window
     private static void DetachSlotEventHandlers(PanelSlotCard slot)
     {
         slot.ViewportUpdateTimer.Stop();
+        slot.Guide.Show(null, null);
         if (slot.View?.CoreWebView2 is not { } coreWebView)
         {
             return;
@@ -3416,6 +3460,8 @@ public partial class MainWindow : Window
             _communityPlugins.Dispose();
             // After the plugins: nothing may be posted to a plugin that is being disposed.
             await _liveFeed.DisposeAsync();
+            _plugins.Arena.Dispose();
+            _plugins.Quests.Dispose();
 
             try
             {
@@ -3538,6 +3584,7 @@ public partial class MainWindow : Window
         public bool SuppressViewportEvents { get; set; }
         public StatusTone Tone { get; set; }
         public WebView2CompositionControl? View { get; set; }
+        public GuideMarkerLayer Guide { get; } = new();
         public EventHandler<CoreWebView2NavigationCompletedEventArgs>? NavigationCompletedHandler { get; set; }
         public EventHandler<CoreWebView2ProcessFailedEventArgs>? ProcessFailedHandler { get; set; }
     }
