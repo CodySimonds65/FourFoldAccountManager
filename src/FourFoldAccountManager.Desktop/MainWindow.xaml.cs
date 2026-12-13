@@ -2008,13 +2008,13 @@ public partial class MainWindow : Window
 
         SetSlotStatus(slot, "Submitting this profile's saved login…", StatusTone.Info);
         var submissionResult = await _browserSessions.SubmitSavedLoginAsync(accountId, credentials);
-        if (submissionResult != LoginSubmissionResult.Submitted)
+        if (submissionResult is not (LoginSubmissionResult.Submitted or LoginSubmissionResult.AlreadySignedIn))
         {
             SetSlotStatus(slot, LoginSubmissionFailureMessage(submissionResult), StatusTone.Error);
             return AssignedAccountStartResult.Failed;
         }
 
-        SetSlotStatus(slot, "Login form submitted. Opening FourFold in this browser profile…", StatusTone.Info);
+        SetSlotStatus(slot, "Opening FourFold in this browser profile…", StatusTone.Info);
         var gamePageResult = await _browserSessions.NavigateAndWaitAsync(accountId, FourFoldDestination.StartUri);
         if (gamePageResult != BrowserNavigationResult.Navigated)
         {
@@ -2026,7 +2026,14 @@ public partial class MainWindow : Window
         var playResult = await _browserSessions.SelectPlayInBrowserAsync(accountId);
         if (playResult == PlayInBrowserResult.Activated)
         {
-            SetSlotStatus(slot, "Play now selected. FourFold is loading in this account panel.", StatusTone.Success);
+            SetSlotStatus(slot, "Waiting for in-game sign-in. Click or type in the game to take over.", StatusTone.Info);
+            if (!await new InGameSignIn(view).TrySubmitAsync(credentials))
+            {
+                SetSlotStatus(slot, "Check the game and finish sign-in manually if needed.", StatusTone.Warning);
+                return AssignedAccountStartResult.ManualActionRequired;
+            }
+
+            SetSlotStatus(slot, "In-game sign-in submitted.", StatusTone.Success);
             return AssignedAccountStartResult.Opened;
         }
 
