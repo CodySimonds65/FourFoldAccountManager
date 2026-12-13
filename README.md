@@ -33,7 +33,7 @@ The three tools below are built in. They use an offline snapshot of [FourfoldDB]
 
 Leave the target blank to follow the next level, or enter a level. **Auto** follows the current area and battle. Choose a specific arena or dungeon to plan from its first fight. Set the party size (1–5) and double XP manually. **Compare areas by fights** ranks the available runs for that target.
 
-The estimate assumes FFDB encounter order, including repeated clears, and at most one level per win. Actual progress updates after each victory. Once the account has won two fights in the area, recent win times give a time estimate. The XP calculator overlay also shows the fight count and destination.
+The offline catalog covers 573 fights across 68 dungeons and five arenas, including Bleakwoods. The estimate assumes catalog order, including repeated clears, and at most one level per win. Actual progress updates after each victory. Once the account has won two fights in the area, recent win times give a time estimate. The XP calculator overlay also shows the fight count and destination.
 
 ### Runs
 

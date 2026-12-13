@@ -13,7 +13,7 @@ public sealed record FightArea(string Id, string Name, bool IsArena, IReadOnlyLi
     public int MaxPlayers => Encounters[0].XpByPartySize.Count;
 }
 
-// One offline snapshot for the countdown, splits and quest objectives. See tools/import-fights.py.
+// One offline snapshot for the countdown, splits and quest objectives. See tools/verify-fights.py.
 public static class FightCatalog
 {
     public static IReadOnlyList<FightArea> Areas { get; } = Load();
@@ -35,6 +35,7 @@ public static class FightCatalog
         foreach (var area in Areas)
         {
             scenes.Add(area.Id, area);
+            if (area.IsArena) scenes.Add(area.Id + "_dungeon", area);
             foreach (var encounter in area.Encounters)
             {
                 scenes.Add(encounter.Id, area);

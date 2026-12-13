@@ -280,7 +280,7 @@ public partial class ExperienceCalculatorPanel : UserControl
         FightDetail.Text = $"{destination}{runs}";
         var start = _options.AreaId is null ? $"Live from fight {plan.StartIndex + 1}" : "From entrance";
         var eta = plan.SecondsRemaining is { } seconds ? $" · ~{FormatDuration(seconds)}" : "";
-        FightNote.Text = $"{start}{eta}\n{plan.XpPerRun:N0} XP per run in FFDB order";
+        FightNote.Text = $"{start}{eta}\n{plan.XpPerRun:N0} XP per run in catalog order";
     }
 
     private static string FormatDuration(double seconds)
