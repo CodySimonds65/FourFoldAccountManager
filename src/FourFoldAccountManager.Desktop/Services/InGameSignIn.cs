@@ -25,6 +25,9 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
             saved.Username.Any(char.IsControl) || saved.Password.Any(char.IsControl))
             return false;
 
+        ManualReason = "The game panel is unavailable.";
+        if (view.Parent is not FrameworkElement panel) return false;
+        using var viewport = new GameSignInViewport(view, panel);
         var emulatingFocus = false;
         view.PreviewMouseDown += Interrupt;
         view.PreviewKeyDown += Interrupt;
@@ -44,7 +47,8 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
                 break;
             }
 
-            if (_canvas == null || _interrupted) return false;
+            if (_interrupted) throw new OperationCanceledException();
+            if (_canvas == null) return false;
             // A covered tab may not have keyboard focus. Keep input inside its WebView.
             await SetFocusAsync(true);
             emulatingFocus = true;
@@ -96,6 +100,15 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
             view.PreviewTouchDown -= Interrupt;
             try
             {
+                if (IsGamePage(_core.Source))
+                    await _core.ExecuteScriptAsync("""
+                        if (location.origin === 'https://fourfoldonline.com' && location.pathname === '/WebGL/Desktop/')
+                            document.querySelector('style#fourfold-account-manager-scaling[media="not all"]')?.removeAttribute('media');
+                        """);
+            }
+            catch (Exception) { /* The game may have closed during launch. */ }
+            try
+            {
                 _core.NavigationStarting -= Navigating;
                 if (emulatingFocus) await SetFocusAsync(false);
             }
@@ -135,8 +148,11 @@ internal sealed class InGameSignIn(WebView2CompositionControl view)
                 if (location.origin !== 'https://fourfoldonline.com' || location.pathname !== '/WebGL/Desktop/') return null;
                 const canvas = document.querySelector('canvas#unity-canvas');
                 if (!canvas || ({{(requireFocus ? "true" : "false")}} && document.activeElement !== canvas)) return null;
+                // Suspend only the manager's per-profile size override until sign-in finishes.
+                const scaling = document.querySelector('style#fourfold-account-manager-scaling');
+                if (scaling && scaling.media !== 'not all') scaling.media = 'not all';
                 const {x, y, width, height} = canvas.getBoundingClientRect();
-                if (width < 320 || height < 180 || x < 0 || y < 0 ||
+                if (width <= 0 || height <= 0 || x < -0.5 || y < -0.5 ||
                     x + width > innerWidth + 0.5 || y + height > innerHeight + 0.5) return null;
                 for (const row of [0.558, 0.620, 0.744])
                     if (document.elementFromPoint(x + width / 2, y + height * row) !== canvas) return null;

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using FourFoldAccountManager.Desktop.Services;
@@ -8,6 +9,72 @@ namespace FourFoldAccountManager.Desktop.Tests.Services;
 
 public sealed class InGameSignInTests
 {
+    [Fact]
+    public void LoginKeepsItsResolutionWhileThePanelResizesAndRestoresTheViewAfterward()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var panel = new Grid();
+            var view = new Border();
+            panel.Children.Add(view);
+            var original = view.LayoutTransform;
+            void Resize(double width, double height)
+            {
+                panel.Measure(new Size(width, height));
+                panel.Arrange(new Rect(0, 0, width, height));
+                panel.UpdateLayout();
+            }
+
+            Resize(957.33, 578.67);
+            using (new GameSignInViewport(view, panel))
+            {
+                foreach (var (width, height) in new[] { (120, 76), (300, 800), (1440, 180), (3840, 2160) })
+                {
+                    Resize(width, height);
+                    Assert.Equal(new Size(960, 540), view.RenderSize);
+                    var display = view.LayoutTransform.TransformBounds(new Rect(view.RenderSize));
+                    Assert.True(display.Width <= width + .01 && display.Height <= height + .01);
+                    Assert.Equal(16d / 9, display.Width / display.Height, 6);
+                }
+            }
+
+            Resize(735, 421);
+            Assert.Same(original, view.LayoutTransform);
+            Assert.Equal(new Size(735, 421), view.RenderSize);
+        });
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(1.75)]
+    [InlineData(2.0)]
+    [InlineData(2.25)]
+    [InlineData(2.5)]
+    [InlineData(3.0)]
+    [InlineData(4.0)]
+    [InlineData(5.0)]
+    public void LoginAndMaskAreRecognizedAcrossDisplayScales(double scale)
+    {
+        var width = (int)(960 * scale);
+        var height = (int)(540 * scale);
+        var rect = new InGameSignIn.CanvasBounds(0, 0, 960, 540, 960, 540).ToPixels(width, height);
+        Assert.Equal(new Int32Rect(0, 0, width, height), rect);
+        Assert.True(Render(rect, "prompt").HasPasswordPrompt);
+        Assert.True(Render(rect, "masked").HasMaskedProbe);
+        Assert.False(Render(rect, "visible").HasMaskedProbe);
+    }
+
+    [Fact]
+    public void IgnoresAnIncompleteFrameDuringResize()
+    {
+        var frame = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgr32, null, new int[1], 4);
+        var screen = new GameLoginScreen(frame, new Int32Rect(0, 0, 1, 1));
+        Assert.False(screen.HasLoginForm);
+        Assert.False(screen.HasMaskedProbe);
+    }
+
     [Fact]
     public void FractionalDesktopScaleKeepsLetterboxedCanvasInsideTheCapturedFrame()
     {

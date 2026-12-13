@@ -16,6 +16,14 @@ internal sealed class GameLoginScreen
 
     public GameLoginScreen(BitmapSource frame, Int32Rect canvas)
     {
+        // A resize can leave a stale thumbnail in the capture buffer for one frame.
+        // Only evaluate the markers when they span enough physical pixels.
+        if (canvas.Width < 320 || canvas.Height < 180)
+        {
+            _pixels = [];
+            return;
+        }
+
         if (frame.Format != PixelFormats.Bgra32 && frame.Format != PixelFormats.Bgr32)
             frame = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
 
@@ -30,6 +38,7 @@ internal sealed class GameLoginScreen
 
     // Cyan button on both sides, bright centered LOGIN text and the REMEMBER label.
     public bool HasLoginForm =>
+        _pixels.Length != 0 &&
         Coverage(.398, .728, .454, .759, cyan: true) > .85 &&
         Coverage(.546, .728, .602, .759, cyan: true) > .85 &&
         Coverage(.466, .730, .534, .757) > .20 &&
