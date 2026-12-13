@@ -36,6 +36,48 @@ public class QuestRouteTests
     }
 
     [Fact]
+    public void EveryGoalCanBeWalkedFromAFreshJournalWithoutPortalLoops()
+    {
+        foreach (var goal in QuestCatalog.All)
+        {
+            var entries = new Dictionary<string, QuestEntry>();
+            var scene = "shikaakwa_b3";
+            var completed = new List<string>();
+            var seen = new HashSet<string>();
+            for (var i = 0; i < 1200; i++)
+            {
+                var route = QuestCatalog.Route(goal, scene, new(new QuestJournalUpdated(entries)));
+                if (route.Step == null) break;
+                var id = route.Current.Id;
+                Assert.True(route.Marker != null, $"{goal.Id} at {scene} · {route.Problem}");
+                if (route.Marker.Kind == QuestMarkerKind.Portal)
+                {
+                    Assert.True(seen.Add(scene), $"Portal loop at {scene} for {goal.Name}");
+                    scene = route.NextMap!;
+                    if (scene == "bellroot_g1") Assert.Contains(Puppet, completed);
+                    if (scene == "bellroot_h2") Assert.Contains(Beacon, completed);
+                    continue;
+                }
+
+                // Simulate confirmation of one objective or conversation.
+                seen.Clear();
+                var n = route.Current.Steps.Length - 2;
+                var counts = entries.GetValueOrDefault(id)?.Counts.ToArray() ?? new int[n];
+                if (route.Progress.Step > 0 && route.Progress.Step <= n)
+                    counts[route.Progress.Step - 1] = route.Step.Count;
+                // Father Wildfire is inside a dungeon, including on the turn-in step.
+                var status = route.Progress.Step == n + 1 ? QuestStatus.Completed :
+                    route.Progress.Step == n ? QuestStatus.Ready : QuestStatus.InProgress;
+                entries[id] = new(status, counts);
+                if (status == QuestStatus.Completed) completed.Add(id);
+            }
+            Assert.Contains(goal.Id, completed);
+            if (goal.Id == Edgar)
+                Assert.Equal(["town-road-ledger", "south-gate-dispatch", Beacon, Puppet, Edgar], completed);
+        }
+    }
+
+    [Fact]
     public void EveryQuestCanStartFromTownAndEveryStepHasAnUnlockedRoute()
     {
         var quests = QuestCatalog.All;
