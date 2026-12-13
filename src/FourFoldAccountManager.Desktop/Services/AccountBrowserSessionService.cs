@@ -324,6 +324,12 @@ public sealed class AccountBrowserSessionService
         }
 
         var core = session.View.CoreWebView2;
+        // An existing website session redirects /login.php to the profile page.
+        if (IsSamePage(core.Source, FourFoldDestination.ProfileUri))
+        {
+            return LoginSubmissionResult.AlreadySignedIn;
+        }
+
         if (!IsOnLoginPage(core.Source))
         {
             return LoginSubmissionResult.NotOnLoginPage;

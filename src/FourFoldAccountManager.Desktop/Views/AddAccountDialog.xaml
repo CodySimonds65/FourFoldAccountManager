@@ -34,7 +34,7 @@
                                  Style="{StaticResource PasswordInputStyle}" />
                 </StackPanel>
             </Grid>
-            <TextBlock Text="Save a login for one-click launch, or leave both fields blank to sign in yourself."
+            <TextBlock Text="Launch accounts uses this login on the website and in the game. Leave both fields blank to sign in yourself."
                        FontSize="11" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" Margin="0,12,0,0" />
             <TextBlock Text="XP TRACKER · OPTIONAL" FontSize="10" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,20,0,12" />
             <TextBlock Text="Ranking username" FontSize="12" Margin="0,0,0,7" />

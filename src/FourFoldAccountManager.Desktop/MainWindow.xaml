@@ -190,7 +190,7 @@
                                   SelectionChanged="LayoutPicker_SelectionChanged" AutomationProperties.Name="Panel layout" />
                         <Button x:Name="LaunchVisibleButton" MinWidth="144" Height="36" Padding="16,0"
                                 Content="Launch accounts" Click="LaunchVisible_Click" Style="{StaticResource PrimaryButtonStyle}"
-                                ToolTip="Starts missing or failed assigned sessions; healthy open sessions stay open." />
+                                ToolTip="Starts missing or failed sessions and uses each saved login on the website and in the game. Open sessions stay open." />
                         <Button x:Name="TogglePluginsButton" Width="34" Height="34" Padding="0" Margin="12,0,0,0"
                                 Click="TogglePluginsPanel_Click" Style="{StaticResource AppButtonStyle}" IsEnabled="False"
                                 ToolTip="Hide the plugin strip to expand the multi-box panel."
