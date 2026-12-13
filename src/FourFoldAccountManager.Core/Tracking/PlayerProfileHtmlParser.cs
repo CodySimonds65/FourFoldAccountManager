@@ -43,7 +43,8 @@ public static class PlayerProfileHtmlParser
             }
 
             var levelText = head.QuerySelector("strong")?.TextContent.Replace("Level", "").Trim();
-            var expText = ReadMeta(card, "EXP");
+            // New profiles split EXP into Lifetime EXP and Level EXP. Only the latter shows progress within the level.
+            var expText = ReadMeta(card, "Level EXP") ?? ReadMeta(card, "EXP");
             var xpParts = expText?.Split('/', 2);
             var stats = ReadStats(card);
 
