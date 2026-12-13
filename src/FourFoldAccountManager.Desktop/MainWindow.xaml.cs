@@ -131,7 +131,12 @@ public partial class MainWindow : Window
             _ = SaveXpTargetLevelAsync(accountId, targetLevel);
         _plugins.XpCalc.View.FightOptionsChanged += (accountId, options) =>
             _ = SaveFightOptionsAsync(accountId, options);
-        _plugins.Arena.AccountSelectionRequested += SelectAccountFromPlugin;
+        _plugins.Arena.ClassFor = id => _xpTracker.GetLatestSnapshot(id)?.ActiveClassName;
+        _plugins.Arena.AccountSelectionRequested += id =>
+        {
+            SelectAccountFromPlugin(id);
+            _plugins.Arena.SelectAccount(id, _plugins.Arena.ClassFor(id));
+        };
         _plugins.Quests.AccountSelectionRequested += SelectAccountFromPlugin;
         _plugins.Stats.View.AccountSelectionRequested += SelectAccountFromPlugin;
         _plugins.XpCalc.View.AccountSelectionRequested += SelectAccountFromPlugin;
@@ -853,7 +858,7 @@ public partial class MainWindow : Window
         _plugins.Stats.View.SetSelectedAccount(account);
         _plugins.XpCalc.View.SetSelectedAccount(account);
         _plugins.Quests.SelectAccount(account?.Id);
-        SelectArenaAccount(account);
+        _plugins.Arena.FollowGame(_panelSettings, account?.Id);
         _plugins.Stats.View.ClearSnapshot(message);
         _plugins.XpCalc.View.ClearSnapshot(message);
     }
@@ -1643,9 +1648,9 @@ public partial class MainWindow : Window
 
     private void RefreshTrackerRows()
     {
+        if (!_shutdownStarted) _plugins.Arena.RefreshClass();
         if (!_shutdownStarted && SelectedAccount is { } selected)
         {
-            SelectArenaAccount(selected);
             _plugins.XpCalc.View.UpdateProgress(selected.Id, _xpTracker.GetSnapshotSince(selected.Id, _calculatorReadStarted),
                 _fightProgress.Get(selected.Id));
         }
@@ -2277,6 +2282,7 @@ public partial class MainWindow : Window
     // top, and the covered ones ignore the mouse and keyboard navigation.
     private void ShowActiveTab(bool focusGame)
     {
+        _plugins.Arena.FollowGame(_panelSettings, SelectedAccount?.Id);
         if (_panelSettings.Layout == PanelLayout.Tabs)
         {
             foreach (var slot in _slotCards)
@@ -2967,6 +2973,17 @@ public partial class MainWindow : Window
             placeholder, emptyTitle, emptyDescription, adjustmentOverlay, widthSlider, heightSlider);
         Panel.SetZIndex(slot.Guide, 10);
         browserHost.Children.Add(slot.Guide);
+        // Hook the host once. A retained WebView can move to another slot during a layout change.
+        void FollowGame()
+        {
+            if (!_shutdownStarted && slot.View is not null && AccountIdFor(slotIndex) is { } id)
+                _plugins.Arena.FollowGame(_panelSettings, id);
+        }
+        browserHost.PreviewMouseDown += (_, _) => FollowGame();
+        browserHost.IsKeyboardFocusWithinChanged += (_, e) =>
+        {
+            if (e.NewValue is true) FollowGame();
+        };
         widthSlider.ValueChanged += (_, _) => ScheduleViewportSizeUpdate(slot);
         heightSlider.ValueChanged += (_, _) => ScheduleViewportSizeUpdate(slot);
         resetViewButton.Click += (_, _) => SetViewportSliderValues(slot, GameViewportSize.Default);

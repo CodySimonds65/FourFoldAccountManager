@@ -17,7 +17,6 @@ public partial class MainWindow
     private readonly FightProgressTracker _fightProgress = new();
     private bool _runsEnabled;
     private bool _questsEnabled;
-    private (Guid? Id, string? ClassName) _arenaSelection;
 
     // Starts off; MainWindow_Loaded switches it to the saved setting. Panels created before then are remembered and
     // tapped when it switches on.
@@ -40,15 +39,6 @@ public partial class MainWindow
                 RefreshTrackerRows();
             }
         }, Dispatcher);
-    }
-
-    private void SelectArenaAccount(AccountProfile? account)
-    {
-        var className = account is null ? null : _xpTracker.GetLatestSnapshot(account.Id)?.ActiveClassName;
-        var selection = (account?.Id, className);
-        if (_arenaSelection == selection) return;
-        _arenaSelection = selection;
-        _plugins.Arena.SelectAccount(account?.Id, className);
     }
 
     private void ApplyGuideSettings()
