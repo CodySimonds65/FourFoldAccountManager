@@ -18,6 +18,23 @@ public sealed record QuestPortal(string Target, bool Dungeon, QuestPoint Positio
 public sealed record QuestMap(string Name, QuestPortal[] Portals);
 public sealed record Quest(string Id, string Name, string[] Requires, int Xp, int Silver, int Gold, QuestStep[] Steps, string? Unlock)
 {
+    // Some quest givers, including Father Wildfire, are inside a dungeon.
+    public string StartingRegion
+    {
+        get
+        {
+            var start = Steps.FirstOrDefault();
+            var map = start?.Scene ?? start?.Areas?.FirstOrDefault();
+            return map?.Split('_', 2)[0] switch
+            {
+                "westhills" => "West Hills",
+                "fatal" => "Fatal Fortress",
+                { Length: > 0 } region => char.ToUpperInvariant(region[0]) + region[1..],
+                _ => "Other"
+            };
+        }
+    }
+
     public string Rewards
     {
         get
