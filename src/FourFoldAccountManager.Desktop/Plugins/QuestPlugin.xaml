@@ -12,18 +12,54 @@
                           SelectionChanged="AccountChanged" Padding="8,0" Margin="0,5,0,10" />
                 <CheckBox x:Name="FollowLatest" Content="Follow latest activity" Click="FollowChanged"
                           ToolTip="Switch when a quest starts or progresses. Choose a quest below to pin it." />
-                <ComboBox x:Name="QuestPicker" AutomationProperties.Name="Quest" TextSearch.TextPath="Quest.Name"
-                          SelectedValuePath="Quest"
-                          Style="{StaticResource ComboBoxStyle}" SelectionChanged="QuestChanged"
-                          Padding="8,0" Margin="0,4,0,8">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Quest.Name}"><Run
-                                Text="{Binding Status, Mode=OneWay}" Foreground="{DynamicResource Brush.AccentGold}" /><Run
-                                Text="{Binding Quest.Name, Mode=OneWay}" /></TextBlock>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+                <ComboBox x:Name="RegionPicker" AutomationProperties.Name="Quest starting region"
+                          ToolTip="Filter by where the quest starts. Your tracked quest stays visible."
+                          Style="{StaticResource ComboBoxStyle}"
+                          Padding="8,0" Margin="0,6,0,0" />
+                <Grid Margin="0,4,0,8">
+                    <ComboBox x:Name="QuestPicker" AutomationProperties.Name="Quest" TextSearch.TextPath="Quest.Name"
+                              SelectedValuePath="Quest"
+                              Style="{StaticResource ComboBoxStyle}" SelectionChanged="QuestChanged"
+                              Padding="8,0">
+                        <ComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource Brush.Surface}" CornerRadius="4"
+                                                Padding="10,5" Margin="0,2">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding ItemCount}"
+                                                           Foreground="{DynamicResource Brush.TextSecondary}" FontSize="11" />
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                                                           Foreground="{DynamicResource Brush.AccentGold}" />
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ComboBox.GroupStyle>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Quest.Name}"><Run
+                                    Text="{Binding Status, Mode=OneWay}" Foreground="{DynamicResource Brush.AccentGold}" /><Run
+                                    Text="{Binding Quest.Name, Mode=OneWay}" /></TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="Choose a quest" Margin="8,0,28,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.TextSecondary}" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=QuestPicker}" Value="-1">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
                 <TextBlock x:Name="EmptyText" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
                 <StackPanel x:Name="Guide" Visibility="Collapsed">
                     <TextBlock x:Name="UnlockPath" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,7"

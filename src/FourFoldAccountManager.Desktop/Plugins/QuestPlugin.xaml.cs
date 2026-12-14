@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Data;
@@ -14,8 +15,8 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
 {
     private readonly QuestStore _store;
     private readonly QuestTracker _tracker;
-    private sealed record Choice(Quest Quest, string Status);
-    private QuestJournal? _listedJournal;
+    private sealed record Choice(Quest Quest, string Status, string Group);
+    private (QuestJournal? Journal, string? Region, Quest? Outside)? _listed;
     private Guid? _accountId;
     private bool _enabled;
     private bool _updating;
@@ -27,6 +28,10 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
         _store = new QuestStore(paths);
         _tracker = new QuestTracker(_store);
         _tracker.Changed += Update;
+        RegionPicker.ItemsSource = QuestCatalog.All.Select(q => q.StartingRegion)
+            .Distinct().Order().Prepend("All regions").ToArray();
+        RegionPicker.SelectedIndex = 0;
+        RegionPicker.SelectionChanged += (_, _) => Render();
         Render();
     }
 
@@ -136,6 +141,33 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
         _tracker.Select(id, null);
     }
 
+    private void ListQuests(QuestJournal? journal, Quest? tracked)
+    {
+        var region = RegionPicker.SelectedIndex > 0 ? (string)RegionPicker.SelectedItem : null;
+        var outside = region is not null && tracked?.StartingRegion != region ? tracked : null;
+        if (_listed == (journal, region, outside)) return;
+        _listed = (journal, region, outside);
+
+        // Group order follows first appearance. Put active quests first in journal
+        // order, then sort the rest by region and title. Headers aren't selectable.
+        var active = journal?.ActiveIds ?? [];
+        var choices = active.Select(QuestCatalog.Find).OfType<Quest>()
+            .Concat(QuestCatalog.All.Where(q => !active.Contains(q.Id))
+                .OrderBy(q => q.StartingRegion).ThenBy(q => q.Name))
+            .Where(q => region is null || q.StartingRegion == region);
+        if (outside is not null) choices = choices.Prepend(outside);
+        var items = choices.Select(q => new Choice(q, journal?.Entries.GetValueOrDefault(q.Id)?.Status switch
+        {
+            QuestStatus.InProgress => "Active · ",
+            QuestStatus.Ready => "Ready · ",
+            QuestStatus.Completed => "✓ ",
+            _ => ""
+        }, q == outside ? $"Tracking · {q.StartingRegion}" : q.StartingRegion)).ToArray();
+        var view = new ListCollectionView(items);
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Choice.Group)));
+        QuestPicker.ItemsSource = view;
+    }
+
     private void Render()
     {
         var id = _accountId.GetValueOrDefault();
@@ -147,20 +179,8 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
         FollowLatest.IsChecked = _store.FollowsLatest(id);
         ManualSteps.IsChecked = _store.Manual(id);
         StepControls.Visibility = _tracker.Synced(id) ? Visibility.Collapsed : Visibility.Visible;
-        if (QuestPicker.ItemsSource is null || journal != _listedJournal)
-        {
-            _listedJournal = journal;
-            var active = journal?.ActiveIds ?? [];
-            var choices = active.Select(key => QuestCatalog.Find(key)!)
-                .Concat(QuestCatalog.All.Where(q => !active.Contains(q.Id)));
-            QuestPicker.ItemsSource = choices.Select(q => new Choice(q, journal?.Entries.GetValueOrDefault(q.Id)?.Status switch
-            {
-                QuestStatus.InProgress => "Active · ",
-                QuestStatus.Ready => "Ready · ",
-                QuestStatus.Completed => "✓ ",
-                _ => ""
-            })).ToArray();
-        }
+        RegionPicker.IsEnabled = _accountId.HasValue;
+        ListQuests(journal, quest);
         QuestPicker.IsEnabled = _accountId.HasValue;
         QuestPicker.SelectedValue = quest;
         _updating = false;

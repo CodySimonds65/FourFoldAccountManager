@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Data;
 using FourFoldAccountManager.Core.LiveFeed;
@@ -16,6 +17,57 @@ namespace FourFoldAccountManager.Desktop.Tests.Plugins;
 
 public sealed class GuidePluginTests
 {
+    [Fact]
+    public void QuestPickerGroupsByGiverAndBrowsingKeepsTheTrackedQuest() => WpfTestHost.Run(() =>
+    {
+        var folder = Directory.CreateTempSubdirectory("fourfold-regions-");
+        try
+        {
+            using var panel = new QuestPlugin(new LocalDataPaths(folder.FullName));
+            var first = AccountProfile.Create("First");
+            var second = AccountProfile.Create("Second");
+            panel.SetAccounts([first, second]);
+            panel.SetEnabled(true);
+            panel.SelectAccount(first.Id);
+            var picker = panel.QuestPicker;
+            string[] Groups() => picker.Items.Groups!.Cast<CollectionViewGroup>().Select(g => (string)g.Name).ToArray();
+            Assert.Equal("All regions", panel.RegionPicker.SelectedItem);
+            Assert.Equal(["Bellroot", "Bleakwoods", "Coldwoods", "Shikaakwa", "Summerville", "West Hills"], Groups());
+            Assert.Equal(QuestCatalog.All.Count, picker.Items.Count);
+            Assert.Null(picker.SelectedValue);
+            Assert.Equal("Summerville", QuestCatalog.Find("wildfire-ember-watch")!.StartingRegion);
+            Assert.Equal("Bellroot", QuestCatalog.Find("rosies-map-2")!.StartingRegion);
+
+            var lucette = QuestCatalog.Find("gervais-last-lantern")!;
+            var tsula = QuestCatalog.Find("tsulas-path")!;
+            panel.RegionPicker.SelectedItem = "Coldwoods";
+            Assert.Equal(["Coldwoods"], Groups());
+            Assert.Equal(QuestCatalog.All.Count(q => q.StartingRegion == "Coldwoods"), picker.Items.Count);
+            Assert.True(panel.FollowLatest.IsChecked);
+            picker.SelectedValue = lucette;
+            Assert.False(panel.FollowLatest.IsChecked);
+            panel.RegionPicker.SelectedItem = "Bleakwoods";
+            Assert.Equal(["Tracking · Coldwoods", "Bleakwoods"], Groups());
+            Assert.Equal(lucette, picker.SelectedValue);
+            Assert.Equal("Talk to Gervais", panel.Objective.Text);
+            panel.SelectAccount(second.Id);
+            Assert.Null(picker.SelectedValue);
+            Assert.Equal(["Bleakwoods"], Groups());
+            panel.SelectAccount(first.Id);
+            Assert.Equal(lucette, picker.SelectedValue);
+            picker.SelectedValue = tsula;
+            Assert.Equal(["Bleakwoods"], Groups());
+            Assert.Equal(tsula, picker.SelectedValue);
+            panel.RegionPicker.SelectedIndex = 0;
+            Assert.Equal(tsula, picker.SelectedValue);
+            Assert.Equal(QuestCatalog.All.Count, picker.Items.Count);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    });
+
     [Fact]
     public void JournalFollowsLatestPerAccountAndThePickerPinsWithoutDisablingProgress() => WpfTestHost.Run(() =>
     {
@@ -68,6 +120,16 @@ public sealed class GuidePluginTests
             panel.FollowLatest.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
             Assert.Equal(hunt, panel.QuestPicker.SelectedValue);
             Assert.Contains("5 of 8", panel.Destination.Text);
+            panel.RegionPicker.SelectedItem = "Coldwoods";
+            Assert.True(panel.FollowLatest.IsChecked);
+            Assert.Equal(hunt, panel.QuestPicker.SelectedValue);
+            var lucette = QuestCatalog.Find("gervais-last-lantern")!;
+            panel.ApplyJournal(first.Id, new QuestJournal(new QuestJournalUpdated(new Dictionary<string, QuestEntry>
+            {
+                [lucette.Id] = new(QuestStatus.InProgress, [0])
+            })));
+            Assert.Equal(lucette, panel.QuestPicker.SelectedValue);
+            Assert.True(panel.FollowLatest.IsChecked);
             panel.ManualSteps.IsChecked = true;
             panel.ManualSteps.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
             Assert.Equal(Visibility.Visible, panel.StepControls.Visibility);

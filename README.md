@@ -41,6 +41,8 @@ In tabbed mode, Arena Runs follows the active game tab. Set the party size befor
 
 ### Quests
 
+Quests are grouped by their starting region. Choose a region from **All regions** to narrow the list, or type a quest name with the quest picker focused. Active quests appear first within their region. If you browse a different region, your current quest stays visible under **Tracking** until you pick another quest.
+
 Enable the live game feed and reconnect the game. **Follow latest activity** tracks the last quest you started or progressed on that account. The first journal has no timestamps, so the helper starts with the last active quest listed. Pick any quest to pin it, or uncheck **Follow latest activity** to pin the current one. Pinned quests still update automatically through conversations, fights and turn-in. **Stop** pauses tracking until you select a quest or switch automatic selection back on.
 
 A blue outline follows the next portal or NPC, yellow marks a dungeon entrance and green marks the return NPC. The outline lets clicks through to the game. The route updates as you travel, including through Bleakwoods to Tsukanasti. For Father Wildfire it marks the dungeon entrance.
