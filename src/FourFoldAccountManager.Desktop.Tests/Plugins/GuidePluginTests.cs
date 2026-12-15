@@ -142,6 +142,61 @@ public sealed class GuidePluginTests
     });
 
     [Fact]
+    public void QuestOverlayShowsTheDestinationNextTileAndLiveChecklistPerAccount() => WpfTestHost.Run(() =>
+    {
+        var folder = Directory.CreateTempSubdirectory("fourfold-quest-card-");
+        try
+        {
+            using var panel = new QuestPlugin(new LocalDataPaths(folder.FullName));
+            var id = Guid.NewGuid();
+            var other = Guid.NewGuid();
+            panel.SetEnabled(true);
+            panel.OnLiveEvent(new LiveStatus("active", null));
+            var entries = QuestCatalog.All.ToDictionary(q => q.Id, _ => new QuestEntry(QuestStatus.Completed, []));
+            entries["enchanted-challenge"] = new(QuestStatus.InProgress, [0, 1, 0, 0, 0, 0]);
+            panel.ApplyJournal(id, new QuestJournal(new QuestJournalUpdated(entries)));
+            panel.OnLiveEvent(LiveFeedPayloads.Location(id, "shikaakwa_b3", DateTimeOffset.UnixEpoch));
+            var card = panel.GetCard(id, "First");
+            Assert.Equal("Enchanted Challenge", card.Summary);
+            Assert.StartsWith("Bellroot G2", card.Destination);
+            Assert.Equal("Next · Bellroot A4", card.Guidance);
+            Assert.Equal(8, card.Steps.Length);
+            Assert.True(card.Steps[2].Done);
+            Assert.Equal("Defeat Enchanted Agloolik", Assert.Single(card.Steps, step => step.Current).Label);
+            Assert.Empty(panel.GetCard(other, "Second").Steps);
+
+            var frame = new OverlayCardFrame { CardData = card };
+            frame.Measure(new Size(288, 236));
+            frame.Arrange(new Rect(0, 0, 288, 236));
+            frame.UpdateLayout();
+            Assert.False(frame.IsHitTestVisible);
+            Assert.Contains(card.Guidance, VisibleText(frame));
+            Assert.Contains("Defeat Enchanted Agloolik", VisibleText(frame));
+
+            static IEnumerable<string> VisibleText(DependencyObject element)
+            {
+                if (element is TextBlock text) yield return text.Text;
+                for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(element); i++)
+                    foreach (var value in VisibleText(System.Windows.Media.VisualTreeHelper.GetChild(element, i)))
+                        yield return value;
+            }
+
+            panel.OnLiveEvent(LiveFeedPayloads.Location(id, "bellroot_g2", DateTimeOffset.UnixEpoch));
+            Assert.Equal("Enter the marked portal.", panel.GetCard(id, "First").Guidance);
+            entries["enchanted-challenge"] = new(QuestStatus.Ready, [1, 1, 1, 1, 1, 1]);
+            panel.ApplyJournal(id, new QuestJournal(new QuestJournalUpdated(entries)));
+            var turnIn = panel.GetCard(id, "First");
+            Assert.Equal("Shikaakwa B3", turnIn.Destination);
+            Assert.True(turnIn.Steps[^1].Current);
+            Assert.Empty(panel.GetCard(other, "Second").Steps);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    });
+
+    [Fact]
     public void OneCaveClearUpdatesTheRunAndReturnMarkerForOnlyItsAccount() => WpfTestHost.Run(() =>
     {
         var folder = Directory.CreateTempSubdirectory("fourfold-guides-");

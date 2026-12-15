@@ -32,12 +32,76 @@ public static partial class QuestCatalog
         }
     }
 
-    public static QuestRoute Route(Quest goal, string? scene, QuestJournal journal, QuestProgress? progress = null)
+    // Cliffs divide these maps into disconnected sets of exits. The arrival portal
+    // determines which set we can use, even when we revisit a map on the other side.
+    // Each array is in client spawn order (01, 02, ...). Section zero means
+    // we have neither a known spawn nor a matching previous map.
+    private static readonly Dictionary<string, (string Exit, int Section)[]> Cliffs = new()
+    {
+        ["westhills_e2"] = [("westhills_e3", 1), ("westhills_e1", 2), ("westhills_d2", 2)],
+        ["bellroot_d3"] = [("bellroot_c3", 1), ("bellroot_d3_dungeon_01", 1), ("bellroot_e3", 2),
+            ("bellroot_d2", 2), ("bellroot_d4", 2)],
+        ["summerville_e1"] = [("summerville_e2", 1), ("summerville_d1", 2), ("shikaakwa_a3", 2), ("summerville_f1", 2)]
+    };
+
+    internal static string? Entrance(string scene, int? spawn, string? previous)
+    {
+        if (!Cliffs.TryGetValue(scene, out var exits)) return null;
+        return spawn is > 0 && spawn <= exits.Length ? exits[spawn.Value - 1].Exit : previous;
+    }
+
+    private static int Section(string map, string? from) => Cliffs.TryGetValue(map, out var exits)
+        ? Array.Find(exits, exit => exit.Exit == from).Section : 1;
+
+    private sealed record Path(QuestMarker Marker, string NextMap, string? Area, string[]? Missing);
+
+    private static Path? FindPath(QuestStep step, string scene, string? from, Func<string, bool>? completed)
+    {
+        // Prefer open routes, then regular dungeons over arena floors, then fewer portals.
+        // The last blocked gate gives us the prerequisite to resolve from here.
+        var pending = new PriorityQueue<(string Map, int Section, QuestPortal? First, string[]? Missing, string? Area),
+            (int Locks, bool Arena, int Hops)>();
+        var seen = new HashSet<(string, int)>();
+        pending.Enqueue((scene, Section(scene, from), null, null, null), default);
+        while (pending.TryDequeue(out var node, out var cost))
+        {
+            if (node.Area != null || node.Map == step.Scene)
+            {
+                var first = node.First!;
+                var marker = new QuestMarker(scene, first.Position.X, first.Position.Y,
+                    first.Dungeon ? "Enter" : MapName(first.Target),
+                    first.Dungeon ? QuestMarkerKind.Dungeon : QuestMarkerKind.Portal)
+                    { Destination = MapName(node.Area ?? node.Map), Tiles = first.Tiles };
+                return new Path(marker, first.Target, node.Area, node.Missing);
+            }
+            if (!seen.Add((node.Map, node.Section))) continue;
+            foreach (var portal in Data.Maps[node.Map].Portals)
+            {
+                if (node.Section != Section(node.Map, portal.Target)) continue;
+                if (portal.Dungeon ? step.Areas?.Contains(portal.Target) != true :
+                    !Data.Maps.ContainsKey(portal.Target)) continue;
+                var section = Section(portal.Target, node.Map);
+                if (!portal.Dungeon && seen.Contains((portal.Target, section))) continue;
+                var target = portal.Dungeon && node.Map == portal.Target ? portal.Target + "_dungeon" : portal.Target;
+                var missing = completed == null ? null : Locked(node.Map, target, completed).FirstOrDefault();
+                if (missing is { Length: 0 }) continue;
+                var arena = portal.Dungeon && FightCatalog.Find(portal.Target)?.IsArena == true;
+                pending.Enqueue((portal.Target, section, node.First ?? portal, missing ?? node.Missing,
+                        portal.Dungeon ? portal.Target : null),
+                    (cost.Locks + (missing == null ? 0 : 1), arena, cost.Hops + 1));
+            }
+        }
+        return null;
+    }
+
+    public static QuestRoute Route(Quest goal, string? scene, QuestJournal journal, QuestProgress? progress = null,
+        string? from = null)
     {
         var inside = scene != null && !Data.Maps.ContainsKey(scene) && FightCatalog.Find(scene) != null;
         if (inside)
         {
             var area = FightCatalog.Find(scene!)!.Id;
+            from = area;
             scene = Data.Maps.FirstOrDefault(pair => pair.Value.Portals.Any(p => p.Dungeon && p.Target == area)).Key;
         }
         var visiting = new HashSet<string>();
@@ -70,36 +134,12 @@ public static partial class QuestCatalog
                 if (step.Scene == scene)
                     return route with { Marker = NextMarker(step, scene, current.Step == quest.Steps.Length - 1) };
 
-                // An open detour is always preferable to a locked shortcut. Resolve the last
-                // blocked gate first so its own prerequisites can be planned from here.
-                var pending = new PriorityQueue<(string Map, QuestPortal? First, string[]? Missing, string? Area), int>();
-                var seen = new HashSet<string>();
-                pending.Enqueue((scene, null, null, null), 0);
-                while (pending.TryDequeue(out var node, out var cost))
-                {
-                    if (node.Area != null || node.Map == step.Scene)
-                    {
-                        if (node.Missing != null) return Prerequisite(node.Missing);
-                        var first = node.First!;
-                        var marker = new QuestMarker(scene, first.Position.X, first.Position.Y,
-                            first.Dungeon ? "Enter" : MapName(first.Target),
-                            first.Dungeon ? QuestMarkerKind.Dungeon : QuestMarkerKind.Portal)
-                            { Destination = MapName(node.Area ?? node.Map), Tiles = first.Tiles };
-                        return route with { Marker = marker, Area = node.Area, NextMap = first.Target };
-                    }
-                    if (!seen.Add(node.Map)) continue;
-                    foreach (var portal in Data.Maps[node.Map].Portals)
-                    {
-                        if (portal.Dungeon ? step.Areas?.Contains(portal.Target) != true :
-                            seen.Contains(portal.Target) || !Data.Maps.ContainsKey(portal.Target)) continue;
-                        var target = portal.Dungeon && node.Map == portal.Target ? portal.Target + "_dungeon" : portal.Target;
-                        var missing = Locked(node.Map, target, Completed).FirstOrDefault();
-                        if (missing is { Length: 0 }) continue;
-                        pending.Enqueue((portal.Target, node.First ?? portal, missing ?? node.Missing,
-                            portal.Dungeon ? portal.Target : null), cost + 1 + (missing == null ? 0 : Data.Maps.Count + 1));
-                    }
-                }
-                return route with { Problem = "No confirmed route from here." };
+                if (Section(scene, from) == 0)
+                    return route with { Problem = "Cliff divides this map. Move to an adjacent tile to resume guidance." };
+                var path = FindPath(step, scene, from, Completed);
+                if (path is null) return route with { Problem = "No confirmed route from here." };
+                if (path.Missing != null) return Prerequisite(path.Missing);
+                return route with { Marker = path.Marker, Area = path.Area, NextMap = path.NextMap };
             }
             finally { visiting.Remove(quest.Id); }
         }

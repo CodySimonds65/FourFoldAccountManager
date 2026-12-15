@@ -7,6 +7,7 @@ namespace FourFoldAccountManager.Core.Quests;
 public sealed class QuestTracker(QuestStore store)
 {
     private readonly Dictionary<Guid, string> _locations = [];
+    private readonly Dictionary<Guid, string> _entrances = [];
     private readonly Dictionary<Guid, string> _pendingBattles = [];
     private readonly Dictionary<Guid, QuestJournal> _journals = [];
     public event Action<Guid>? Changed;
@@ -52,6 +53,13 @@ public sealed class QuestTracker(QuestStore store)
         {
             var progress = store.Get(id, quest);
             if (journal is not null && !manual) progress = journal.Progress(quest, progress);
+            // Manual advancement requires distinct, named rooms. Discard anonymous
+            // journal credits and accept a complete set of known wins.
+            if (manual && quest.Steps.ElementAtOrDefault(progress.Step) is { Clear: true } clear)
+            {
+                var known = progress.WonBattles?.Length ?? 0;
+                progress = known == clear.Required ? progress.Next(quest) : progress with { Count = known };
+            }
             store.Track(id, quest, progress, pinned: !followLatest, manual: manual);
         }
         Changed?.Invoke(id);
@@ -59,44 +67,41 @@ public sealed class QuestTracker(QuestStore store)
 
     public QuestRoute? Route(Guid id)
     {
-        if (!Synced(id) || store.Active(id) is not { } quest) return null;
-        return QuestCatalog.Route(quest, Scene(id), _journals[id], store.Get(id, quest));
+        if (store.Active(id) is not { } quest) return null;
+        var progress = store.Get(id, quest);
+        var scene = Scene(id);
+        var from = _entrances.GetValueOrDefault(id);
+        if (Synced(id)) return QuestCatalog.Route(quest, scene, _journals[id], progress, from);
+        var step = quest.Steps.ElementAtOrDefault(progress.Step);
+        var marker = step is null ? null : QuestCatalog.NextMarker(step, scene, progress.Step == quest.Steps.Length - 1, from);
+        return new QuestRoute(quest, progress, marker);
     }
 
-    public QuestMarker? Marker(Guid id)
-    {
-        if (Route(id) is { } route) return route.Marker;
-        if (store.Active(id) is not { } quest || Scene(id) is not { } scene) return null;
-        var step = store.Get(id, quest).Step;
-        return step < quest.Steps.Length
-            ? QuestCatalog.NextMarker(quest.Steps[step], scene, step == quest.Steps.Length - 1)
-            : null;
-    }
+    public QuestMarker? Marker(Guid id) => Route(id)?.Marker;
 
     public void Observe(object data)
     {
         switch (data)
         {
             case LiveLocation location:
-                _locations.Remove(location.AccountId);
-                _pendingBattles.Remove(location.AccountId);
-                if (!string.IsNullOrWhiteSpace(location.Scene))
-                {
-                    var scene = location.Scene.Trim().ToLowerInvariant();
-                    _locations[location.AccountId] = scene;
-                    if (location.InBattle) _pendingBattles[location.AccountId] = scene;
-                    else CheckDeparture(location.AccountId, scene);
-                }
+                Locate(location);
                 Changed?.Invoke(location.AccountId);
+                break;
+            case LiveBattleStarted start:
+                // Some battles run in the dungeon scene without loading a named encounter.
+                if (FightCatalog.Find(Scene(start.AccountId)) is { IsArena: false } dungeon &&
+                    Scene(start.AccountId) == dungeon.Id)
+                    _pendingBattles[start.AccountId] = dungeon.Id;
                 break;
             case LiveBattleResult result when _pendingBattles.Remove(result.AccountId, out var battle):
                 var id = result.AccountId;
                 if (store.Active(id) is not { } quest) break;
                 var progress = store.Get(id, quest);
                 // Server counts already include battle rewards. Only partial room clears need local detail.
-                if (Synced(id) && quest.Steps.ElementAtOrDefault(progress.Step)?.Clear != true) break;
-                var next = progress.Win(quest, battle);
-                if (next == progress || Synced(id) && next.Step != progress.Step) break;
+                var synced = Synced(id);
+                if (synced && quest.Steps.ElementAtOrDefault(progress.Step)?.Clear != true) break;
+                var next = progress.Win(quest, battle, awaitJournal: synced);
+                if (next == progress) break;
                 store.Track(id, quest, next);
                 Changed?.Invoke(id);
                 break;
@@ -114,6 +119,36 @@ public sealed class QuestTracker(QuestStore store)
         }
     }
 
+    private void Locate(LiveLocation location)
+    {
+        var id = location.AccountId;
+        _locations.Remove(id, out var previous);
+        _entrances.Remove(id, out var entrance);
+        _pendingBattles.Remove(id, out var pending);
+        if (string.IsNullOrWhiteSpace(location.Scene)) return;
+
+        var scene = location.Scene.Trim().ToLowerInvariant();
+        // Instanced scenes can append a copy number. Strip it only for known encounters and dungeons.
+        var copy = scene.LastIndexOf("__inst", StringComparison.Ordinal);
+        if (copy > 0 && int.TryParse(scene.AsSpan(copy + 6), out _) && FightCatalog.Find(scene[..copy]) != null)
+            scene = scene[..copy];
+        _locations[id] = scene;
+        if (QuestCatalog.Entrance(scene, location.SpawnNumber, scene == previous ? entrance : previous) is { } source)
+            _entrances[id] = source;
+
+        if (location.InBattle)
+        {
+            _pendingBattles[id] = scene == "battle" && FightCatalog.Find(previous) is { IsArena: false } dungeon
+                ? dungeon.Id : scene;
+            return;
+        }
+
+        // A return to the dungeon can arrive before the reward for the fight just won.
+        if (pending != null && FightCatalog.Find(pending) is { } area && FightCatalog.Find(scene) == area)
+            _pendingBattles[id] = pending;
+        CheckDeparture(id, scene);
+    }
+
     private void CheckDeparture(Guid id, string scene)
     {
         if (store.Active(id) is not { } quest) return;
@@ -127,6 +162,7 @@ public sealed class QuestTracker(QuestStore store)
     {
         _journals.Remove(id);
         _locations.Remove(id);
+        _entrances.Remove(id);
         _pendingBattles.Remove(id);
     }
 

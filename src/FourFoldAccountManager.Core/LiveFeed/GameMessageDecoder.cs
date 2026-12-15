@@ -258,7 +258,7 @@ public static partial class GameMessageDecoder
             throw new MirrorFormatException();
         }
 
-        // An arena floor can share the lobby's scene name. Keep only the room flag.
+        // Keep only the arena flag and numbered map entrance for the built-in guides.
         var spawn = reader.ReadString(MaxSkippedText);
         reader.ReadBytes(8);               // serverOffset (Vector2): instance coordinates, not kept
         reader.ReadVarInt32();             // transitionSerial
@@ -266,8 +266,13 @@ public static partial class GameMessageDecoder
         var marker = spawn?.LastIndexOf("_p", StringComparison.Ordinal) ?? -1;
         var suffix = marker < 0 ? ReadOnlySpan<char>.Empty : spawn.AsSpan(marker + 2);
         var end = suffix.IndexOf('_');
+        var prefix = $"spawn_{scene}_";
+        var entrance = spawn?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true
+            ? spawn.AsSpan(prefix.Length) : default;
+        var instance = entrance.IndexOf("__inst", StringComparison.Ordinal);
         return new SceneLoaded(scene)
         {
+            SpawnNumber = int.TryParse(instance < 0 ? entrance : entrance[..instance], out var number) ? number : null,
             InArenaRoom = int.TryParse(end < 0 ? suffix : suffix[..end], out var room) && room is >= 1 and <= 49
         };
     }

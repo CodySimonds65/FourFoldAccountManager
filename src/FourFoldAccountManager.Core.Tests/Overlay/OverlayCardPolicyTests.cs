@@ -13,7 +13,7 @@ public sealed class OverlayCardPolicyTests
     public void CatalogRegistersEveryAddOnInPanelOrder()
     {
         Assert.Equal(
-            [OverlayAddOnKind.Xp, OverlayAddOnKind.Stats, OverlayAddOnKind.XpCalc, OverlayAddOnKind.Timer],
+            [OverlayAddOnKind.Xp, OverlayAddOnKind.Stats, OverlayAddOnKind.XpCalc, OverlayAddOnKind.Quests, OverlayAddOnKind.Timer],
             OverlayAddOnCatalog.All.Select(d => d.Kind));
         Assert.Equal((0, 1, 2, 3),
             ((int)OverlayAddOnKind.Xp, (int)OverlayAddOnKind.Timer, (int)OverlayAddOnKind.Stats, (int)OverlayAddOnKind.XpCalc));
@@ -23,6 +23,7 @@ public sealed class OverlayCardPolicyTests
             (OverlayAddOnKind.Xp, OverlayAddOnScope.Account, "XP/hr", 200, 52, 144, 40),
             (OverlayAddOnKind.Stats, OverlayAddOnScope.Account, "Stats", 260, 220, 180, 150),
             (OverlayAddOnKind.XpCalc, OverlayAddOnScope.Account, "XP calc", 220, 56, 150, 40),
+            (OverlayAddOnKind.Quests, OverlayAddOnScope.Account, "Quest helper", 288, 236, 186, 112),
             (OverlayAddOnKind.Timer, OverlayAddOnScope.Global, "Timer", 220, 60, 150, 44)
         };
         foreach (var entry in expected)

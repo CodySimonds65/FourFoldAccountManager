@@ -45,13 +45,17 @@ Quests are grouped by their starting region. Choose a region from **All regions*
 
 Enable the live game feed and reconnect the game. **Follow latest activity** tracks the last quest you started or progressed on that account. The first journal has no timestamps, so the helper starts with the last active quest listed. Pick any quest to pin it, or uncheck **Follow latest activity** to pin the current one. Pinned quests still update automatically through conversations, fights and turn-in. **Stop** pauses tracking until you select a quest or switch automatic selection back on.
 
+To keep the guide visible in fullscreen, open **Overlays** from the right edge and turn on **Quest helper** for the account. If the tab is hidden, press Ctrl+Alt+Shift+O to reveal it. Drag or resize the card, then select **Done**. It shows the destination, next portal or action, and a checklist with the current step highlighted.
+
 A blue outline follows the next portal or NPC, yellow marks a dungeon entrance and green marks the return NPC. The outline lets clicks through to the game. The route updates as you travel, including through Bleakwoods to Tsukanasti. For Father Wildfire it marks the dungeon entrance.
+
+For monster hunts, the helper prefers an accessible regular dungeon over an arena. Arena wins still count. On maps divided by cliffs, the helper uses the arrival point or previous tile to find reachable portals. If it cannot tell which side you are on, move to an adjacent tile to resume guidance.
 
 With the live journal connected, Quest Helper checks portal requirements against your completed quests. It prefers an open route. When a prerequisite blocks the way, **Unlock order** shows which quest to finish first. Pin your destination to keep it selected through the detour. For example, reaching Bellroot G1 for **The Evil to the East** can require **Storm the Lighthouse** followed by **The Puppet**.
 
 Use **Manual steps** to override the journal. Confirm conversations and turn-in with the step buttons. Recognized battle wins still count automatically. Switching manual mode off restores game progress. The built-in helper keeps the journal in memory during the session and saves progress for tracked quests locally. Community plugins do not receive journal data.
 
-Maintainers can refresh the bundled data with Python 3.10 or later using `python tools/import-fights.py` and `python tools/QuestCatalog.py`. Run both before testing so the battle IDs agree. To update NPC outlines and portal positions after a map change, run `uv run --with UnityPy==1.25.4 python tools/QuestMarkers.py "Fourfold Online.zip"` with the Windows client ZIP. The generated file contains coordinates only.
+Maintainers can refresh the bundled data with Python 3.10 or later using `python tools/import-fights.py` and `python tools/QuestCatalog.py`. Run both before testing so the battle IDs agree. To update NPC outlines and portal positions after a map change, run `uv run --with UnityPy==1.25.4 python tools/QuestMarkers.py "Fourfold Online.zip"` with the Windows client ZIP. This refreshes map coordinates, quest unlocks and rewards for quests supplied by the client.
 
 ## Shortcuts
 

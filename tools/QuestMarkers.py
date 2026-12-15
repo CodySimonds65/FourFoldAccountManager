@@ -103,7 +103,7 @@ def client_rules(client, base, catalog, levels):
                 raise ValueError(f"Unmapped objective in {q['id']}")
         steps.append(dict(Label="Return to " + npc, **contact))
         extra.append(dict(Id=q["id"], Name=q["title"], Requires=q.get("requires", []), Steps=steps,
-                          Gold=q.get("gold", 0), Silver=q.get("silver", 0), Xp=q.get("xp", 0)))
+                          Gold=q.get("gold", 0), Silver=q.get("silver", 0), Xp=q.get("exp", 0)))
     catalog["Quests"].extend(extra)
     rules = []
     for gate in data["gates"]:
