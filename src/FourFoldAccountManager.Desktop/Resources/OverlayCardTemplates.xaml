@@ -31,6 +31,40 @@
             </Grid>
         </Viewbox>
     </DataTemplate>
+    <DataTemplate DataType="{x:Type views:QuestOverlayCardData}">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+            <StackPanel Width="266">
+                <TextBlock Text="{Binding Header}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Destination}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0"
+                           Foreground="{DynamicResource Brush.AccentGold}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Guidance}" FontSize="12" Margin="0,1,0,5"
+                           Foreground="{DynamicResource Brush.Status.Info}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Steps}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,1" TextElement.FontSize="12" x:Name="StepRow"
+                                       TextElement.Foreground="{DynamicResource Brush.TextSecondary}">
+                                <TextBlock Width="16" FontWeight="Bold" Text="{Binding Symbol}" />
+                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Done}" Value="True">
+                                    <Setter TargetName="StepRow" Property="TextElement.Foreground"
+                                            Value="{DynamicResource Brush.AccentGreen}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Current}" Value="True">
+                                    <Setter TargetName="StepRow" Property="TextElement.Foreground"
+                                            Value="{DynamicResource Brush.AccentGold}" />
+                                    <Setter TargetName="StepRow" Property="TextElement.FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Viewbox>
+    </DataTemplate>
     <DataTemplate DataType="{x:Type views:StatsCardData}">
         <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
             <StackPanel Width="232">

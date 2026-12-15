@@ -35,6 +35,54 @@ public class QuestRouteTests
         Assert.Equal(QuestMarkerKind.Dungeon, QuestCatalog.Route(goal, "bellroot_g1", Journal(Edgar, Beacon, Puppet)).Marker!.Kind);
     }
 
+    private static QuestRoute ActiveRoute(string id, string scene, string? from, params int[] counts)
+    {
+        var goal = QuestCatalog.Find(id)!;
+        var entries = QuestCatalog.All.ToDictionary(q => q.Id, _ => new QuestEntry(QuestStatus.Completed, []));
+        entries[id] = new(QuestStatus.InProgress, counts);
+        return QuestCatalog.Route(goal, scene, new(new QuestJournalUpdated(entries)), from: from);
+    }
+
+    [Fact]
+    public void HeartOfThornsGoesAroundTheCliffAndCanStillUseTheNorthSide()
+    {
+        const string id = "heart-of-thorns";
+        Assert.Equal("westhills_d3", ActiveRoute(id, "westhills_e3", "westhills_e4", 1, 0).NextMap);
+        Assert.Equal("westhills_e3", ActiveRoute(id, "westhills_e2", "westhills_e3", 1, 0).NextMap);
+        Assert.Equal("westhills_e1", ActiveRoute(id, "westhills_e2", "westhills_d2", 1, 0).NextMap);
+        Assert.Null(ActiveRoute(id, "westhills_e2", null, 1, 0).Marker);
+        var step = QuestCatalog.Find(id)!.Steps[2];
+        Assert.Equal(QuestCatalog.MapName("westhills_d3"), QuestCatalog.NextMarker(step, "westhills_e3")!.Label);
+    }
+
+    [Fact]
+    public void RosiesMapFiveCanReachTheD3DungeonOnlyFromC3()
+    {
+        const string id = "rosie-trail-markers";
+        var east = ActiveRoute(id, "bellroot_d3", "bellroot_e3", 0);
+        Assert.Equal("bellroot_c2_dungeon_01", east.Area);
+        Assert.Equal("bellroot_d2", east.NextMap);
+        Assert.Equal("bellroot_c2_dungeon_01", ActiveRoute(id, "bellroot_i4", null, 0).Area);
+        Assert.Equal("bellroot_d3_dungeon_01", ActiveRoute(id, "bellroot_d3", "bellroot_c3", 0).NextMap);
+        Assert.Equal("bellroot_d3", ActiveRoute(id, "bellroot_c3", "bellroot_b3", 0).NextMap);
+        Assert.Equal("Bellroot C3", QuestCatalog.NextMarker(QuestCatalog.Find(id)!.Steps[^1],
+            "bellroot_d3", from: "bellroot_d3_dungeon_01")!.Label);
+    }
+
+    [Fact]
+    public void EnchantedChallengePrefersG2FromJonaButKeepsArenaOnlyTargets()
+    {
+        const string id = "enchanted-challenge";
+        var agloolik = ActiveRoute(id, "shikaakwa_b3", null, 0, 0, 0, 0, 0, 0);
+        Assert.Equal("bellroot_g2_dungeon_01", agloolik.Area);
+        Assert.Equal("bellroot_a4", agloolik.NextMap);
+        var step = agloolik.Step!;
+        Assert.StartsWith("Bellroot G2", step.Destination);
+        Assert.Equal(agloolik.Marker!.Destination, QuestCatalog.NextMarker(step, "westhills_e4")!.Destination);
+        Assert.Equal("bellroot_arena", ActiveRoute(id, "shikaakwa_b3", null, 1, 0, 0, 0, 0, 0).Area);
+        Assert.True(new QuestProgress(1).Win(agloolik.Current, "fatal_fortress_p34_battle_01").Done(1));
+    }
+
     [Fact]
     public void EveryGoalCanBeWalkedFromAFreshJournalWithoutPortalLoops()
     {
@@ -42,18 +90,19 @@ public class QuestRouteTests
         {
             var entries = new Dictionary<string, QuestEntry>();
             var scene = "shikaakwa_b3";
+            string? previous = null;
             var completed = new List<string>();
             var seen = new HashSet<string>();
             for (var i = 0; i < 1200; i++)
             {
-                var route = QuestCatalog.Route(goal, scene, new(new QuestJournalUpdated(entries)));
+                var route = QuestCatalog.Route(goal, scene, new(new QuestJournalUpdated(entries)), from: previous);
                 if (route.Step == null) break;
                 var id = route.Current.Id;
                 Assert.True(route.Marker != null, $"{goal.Id} at {scene} · {route.Problem}");
                 if (route.Marker.Kind == QuestMarkerKind.Portal)
                 {
                     Assert.True(seen.Add(scene), $"Portal loop at {scene} for {goal.Name}");
-                    scene = route.NextMap!;
+                    (previous, scene) = (scene, route.NextMap!);
                     if (scene == "bellroot_g1") Assert.Contains(Puppet, completed);
                     if (scene == "bellroot_h2") Assert.Contains(Beacon, completed);
                     continue;

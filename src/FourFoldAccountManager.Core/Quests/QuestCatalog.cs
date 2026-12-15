@@ -62,9 +62,16 @@ public sealed record QuestStep(
     public QuestPoint[]? Outline { get; init; }
     public int Required => Clear ? FightCatalog.Find(Areas![0])!.Encounters.Count : Count;
 
-    public string Destination => Scene is not null
-        ? QuestCatalog.MapName(Scene)
-        : FightCatalog.Find(Areas![0])!.Name + (Areas.Length > 1 ? $" or {Areas.Length - 1} more" : "");
+    public string Destination
+    {
+        get
+        {
+            if (Scene is not null) return QuestCatalog.MapName(Scene);
+            var areas = Areas!;
+            var preferred = areas.FirstOrDefault(id => !FightCatalog.Find(id)!.IsArena) ?? areas[0];
+            return FightCatalog.Find(preferred)!.Name + (areas.Length > 1 ? $" or {areas.Length - 1} more" : "");
+        }
+    }
 }
 
 // Embedded snapshot of FFDB map and quest facts. Refresh with tools/QuestCatalog.py.
@@ -89,43 +96,15 @@ public static partial class QuestCatalog
     private static string MapNameFromId(string scene) => string.Join(' ', scene.Split('_').Select(word =>
             word.Length == 0 ? "" : char.ToUpperInvariant(word[0]) + word[1..]));
 
-    // Route only over recorded, directed portals. An arena lobby and its dungeon share the same
-    // FFDB id, so the portal kind matters even when its target is the current map.
-    public static QuestMarker? NextMarker(QuestStep step, string? scene, bool returning = false)
+    public static QuestMarker? NextMarker(QuestStep step, string? scene, bool returning = false, string? from = null)
     {
         if (scene is null || !Data.Maps.ContainsKey(scene)) return null;
-        if (step.Scene == scene)
+        if (step.Scene != scene) return FindPath(step, scene, from, null)?.Marker;
+        if (step.Npc is not { } npc) return null;
+        return new QuestMarker(scene, npc.X, npc.Y, step.NpcName!, returning ? QuestMarkerKind.Return : QuestMarkerKind.Npc)
         {
-            if (step.Npc is not { } npc) return null;
-            return new QuestMarker(scene, npc.X, npc.Y, step.NpcName!, returning ? QuestMarkerKind.Return : QuestMarkerKind.Npc)
-            {
-                Outline = step.Outline
-            };
-        }
-
-        var visited = new HashSet<string> { scene };
-        var queue = new Queue<(string Scene, QuestPortal? First)>();
-        queue.Enqueue((scene, null));
-        while (queue.TryDequeue(out var entry))
-        {
-            foreach (var portal in Data.Maps[entry.Scene].Portals)
-            {
-                var first = entry.First ?? portal;
-                if (portal.Dungeon ? step.Areas?.Contains(portal.Target) == true : portal.Target == step.Scene)
-                {
-                    return new QuestMarker(scene, first.Position.X, first.Position.Y,
-                        first.Dungeon ? "Enter" : MapName(first.Target),
-                        first.Dungeon ? QuestMarkerKind.Dungeon : QuestMarkerKind.Portal)
-                    {
-                        Destination = MapName(portal.Target),
-                        Tiles = first.Tiles
-                    };
-                }
-                if (!portal.Dungeon && Data.Maps.ContainsKey(portal.Target) && visited.Add(portal.Target))
-                    queue.Enqueue((portal.Target, first));
-            }
-        }
-        return null;
+            Outline = step.Outline
+        };
     }
 
     private static Catalog Load()

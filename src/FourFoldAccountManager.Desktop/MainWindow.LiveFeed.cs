@@ -89,6 +89,7 @@ public partial class MainWindow
 
     private void RefreshQuestMarker(Guid accountId)
     {
+        QueuePluginCardRefresh();
         foreach (var slot in _slotCards)
             if (AccountIdFor(slot.SlotIndex) == accountId)
                 slot.Guide.Show(slot.View, _questsEnabled ? _plugins.Quests.GetMarker(accountId) : null);

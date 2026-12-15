@@ -32,16 +32,21 @@ public sealed record QuestProgress(int Step = 0, int Count = 0, string[]? WonBat
     // Only a known battle's reward counts. An end without a reward can be an escape.
     // Rooms can be cleared in any order. Count each room once for clears, but allow repeat
     // kills for monster hunts that span multiple runs.
-    public QuestProgress Win(Quest quest, string battle)
+    public QuestProgress Win(Quest quest, string battle, bool awaitJournal = false)
     {
         if (Step >= quest.Steps.Length) return this;
         var objective = quest.Steps[Step];
         if (objective.Clear)
         {
-            var fights = FightCatalog.Find(objective.Areas![0])!.Encounters;
-            if (WonBattles?.Contains(battle) == true || !fights.Any(fight => fight.Id == battle)) return this;
+            var area = FightCatalog.Find(objective.Areas![0])!;
+            if (awaitJournal && Count >= area.Encounters.Count) return this;
+            // A generic battle in this dungeon confirms a win but no particular room.
+            // Only show it with a live journal, which still has to confirm the clear.
+            if (awaitJournal && !area.IsArena && battle == area.Id) return this with { Count = Count + 1 };
+            if (WonBattles?.Contains(battle) == true || !area.Encounters.Any(fight => fight.Id == battle)) return this;
             string[] wins = [.. WonBattles ?? [], battle];
-            return wins.Length == fights.Count ? Next(quest) : new QuestProgress(Step, wins.Length, wins);
+            if (awaitJournal) return new QuestProgress(Step, Count + 1, wins);
+            return wins.Length == area.Encounters.Count ? Next(quest) : new QuestProgress(Step, wins.Length, wins);
         }
         var matched = LaterHunts(quest).Where(i => !Done(i) && quest.Steps[i].Battles!.ContainsKey(battle)).ToArray();
         var progress = matched.Length == 0 ? this : this with { DefeatedAhead = [.. DefeatedAhead ?? [], .. matched] };

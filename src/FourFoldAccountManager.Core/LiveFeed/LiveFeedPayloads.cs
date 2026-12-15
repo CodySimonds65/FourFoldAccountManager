@@ -33,6 +33,7 @@ public sealed record LiveSkillResult(
 public sealed record LiveLocation(Guid AccountId, string? Scene, bool InBattle, DateTimeOffset At)
 {
     internal bool InArenaRoom { get; init; }
+    internal int? SpawnNumber { get; init; }
 }
 
 public sealed record LiveSession(Guid AccountId, DateTimeOffset At);
@@ -69,7 +70,7 @@ public static class LiveFeedPayloads
         };
 
     public static LiveLocation Location(Guid accountId, SceneLoaded scene, DateTimeOffset at) =>
-        Location(accountId, scene.Scene, at) with { InArenaRoom = scene.InArenaRoom };
+        Location(accountId, scene.Scene, at) with { InArenaRoom = scene.InArenaRoom, SpawnNumber = scene.SpawnNumber };
 
     public static LiveLocation Location(Guid accountId, string scene, DateTimeOffset at) =>
         new(accountId, PluginText.PublicGameText(scene), LiveFeedRules.IsBattleScene(scene), at);

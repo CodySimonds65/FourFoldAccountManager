@@ -32,7 +32,7 @@ public static class BuiltInPlugins
         };
 
     public static PluginDescriptor Quests { get; } =
-        new(QuestsId, "Quest helper", "Quests", "\uE707", [], [])
+        new(QuestsId, "Quest helper", "Quests", "\uE707", [OverlayAddOnKind.Quests], [])
         {
             Detail = "Follow quest steps and highlight the next portal or character."
         };

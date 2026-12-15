@@ -32,6 +32,7 @@ public sealed record SkillResult(string? SkillName, SkillOutcome Outcome, int Ta
 public sealed record SceneLoaded(string Scene) : GameEvent
 {
     internal bool InArenaRoom { get; init; }
+    internal int? SpawnNumber { get; init; }
 }
 
 // Failed logins are recognized too: they still prove the message id matches, which the canary needs.

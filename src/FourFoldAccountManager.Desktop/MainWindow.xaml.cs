@@ -1817,6 +1817,8 @@ public partial class MainWindow : Window
                 XpCalcCardContent.FromSnapshot(_xpTracker.GetLatestSnapshot(calcAccountId),
                     XpCalculatorTargets.Get(_panelSettings, calcAccountId), FightPreferences.Get(_panelSettings, calcAccountId),
                     _fightProgress.Get(calcAccountId))),
+            OverlayAddOnKind.Quests when accountId is { } questAccountId =>
+                _plugins.Quests.GetCard(questAccountId, accountLabel),
             OverlayAddOnKind.Timer => _timer.Display,
             _ => null
         };

@@ -8,5 +8,6 @@ public enum OverlayAddOnKind
     Stats = 2,
     XpCalc = 3,
     // A community plugin's card; OverlayCardPlacement.PluginCard says which.
-    Plugin = 4
+    Plugin = 4,
+    Quests = 5
 }

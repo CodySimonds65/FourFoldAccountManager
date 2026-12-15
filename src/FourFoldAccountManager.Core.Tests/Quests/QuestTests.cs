@@ -2,6 +2,7 @@ using FourFoldAccountManager.Core.Calculation;
 using FourFoldAccountManager.Core.Data;
 using FourFoldAccountManager.Core.LiveFeed;
 using FourFoldAccountManager.Core.Quests;
+using FourFoldAccountManager.Core.Tests.LiveFeed;
 using Xunit;
 
 namespace FourFoldAccountManager.Core.Tests.Quests;
@@ -99,6 +100,103 @@ public sealed class QuestTests : IDisposable
         var marker = QuestCatalog.NextMarker(new QuestStep("Travel", Scene: scene), "shikaakwa_b3")!;
         Assert.Equal(x, marker.X, 6);
         Assert.Equal(y, marker.Y, 6);
+    }
+
+    [Theory]
+    [InlineData("bear-invasion", 100000)]
+    [InlineData("heart-of-thorns", 100)]
+    [InlineData("the-haunted-schoolhouse", 500)]
+    [InlineData("charon-chilling-treasure", 0)]
+    public void ClientQuestExperienceMatchesTheReward(string id, int xp)
+    {
+        var quest = QuestCatalog.Find(id)!;
+        Assert.Equal(xp, quest.Xp);
+        if (xp > 0) Assert.Contains($"{xp:N0} XP", quest.Rewards);
+        else Assert.DoesNotContain(" XP", quest.Rewards);
+    }
+
+    [Fact]
+    public void CliffArrivalUsesTheSpawnAfterTeleportAndForgetsItOnDisconnect()
+    {
+        using var store = new QuestStore(_paths);
+        var tracker = new QuestTracker(store);
+        store.Track(_id, QuestCatalog.Find("rosie-trail-markers")!, new QuestProgress(1));
+        void Teleport(string spawn)
+        {
+            var payload = new MirrorWriter().String("bellroot_d3").String(spawn).Bytes(new byte[8]).VarInt(1).Bool(true);
+            var batch = MirrorWriter.Batch(MirrorWriter.Rpc(GameMessageDecoder.LoadSceneSignature, payload.ToArray()));
+            var scene = Assert.IsType<SceneLoaded>(Assert.Single(GameMessageDecoder.DecodeBatch(batch).Events));
+            var location = LiveFeedPayloads.Location(_id, scene, DateTimeOffset.UnixEpoch);
+            Assert.DoesNotContain("spawn", System.Text.Json.JsonSerializer.Serialize(location).ToLowerInvariant());
+            tracker.Observe(location);
+        }
+        Teleport("spawn_bellroot_d3_03");
+        Assert.Equal("Bellroot D2", tracker.Marker(_id)!.Label);
+        Teleport("spawn_bellroot_d3_01__inst2");
+        Assert.Equal(QuestMarkerKind.Dungeon, tracker.Marker(_id)!.Kind);
+        tracker.Observe(new LiveDisconnect(_id, null, DateTimeOffset.UnixEpoch));
+        Teleport("");
+        Assert.Null(tracker.Marker(_id));
+        tracker.Observe(LiveFeedPayloads.Location(_id, "bellroot_c3", DateTimeOffset.UnixEpoch));
+        Teleport("");
+        Assert.Equal(QuestMarkerKind.Dungeon, tracker.Marker(_id)!.Kind);
+    }
+
+    [Fact]
+    public void HeartOfThornsKeepsRoomWinsAcrossLateRewardsUntilJournalConfirmsTheClear()
+    {
+        using var store = new QuestStore(_paths);
+        var tracker = new QuestTracker(store);
+        var quest = QuestCatalog.Find("heart-of-thorns")!;
+        var journal = Snapshot(null, (quest.Id, new(QuestStatus.InProgress, [1, 0])));
+        tracker.ApplyJournal(_id, journal);
+        void Move(string scene) => tracker.Observe(LiveFeedPayloads.Location(_id, scene, DateTimeOffset.UnixEpoch));
+        Move("westhills_e1_battle_01");
+        Move("westhills_e1_dungeon_01");
+        tracker.Observe(Reward(_id));
+        tracker.Observe(Reward(_id));
+        tracker.ApplyJournal(_id, journal);
+        Assert.Equal(1, tracker.Route(_id)!.Progress.Count);
+        Move("westhills_e1_battle_02__inst2");
+        tracker.Observe(Reward(_id));
+        Move("westhills_e1_dungeon_01__inst2");
+        tracker.ApplyJournal(_id, journal);
+        Assert.Equal(2, tracker.Route(_id)!.Progress.Count);
+        Assert.Equal(2, store.Get(_id, quest).Step);
+        tracker.ApplyJournal(_id, Snapshot(journal, (quest.Id, new(QuestStatus.Ready, [1, 1]))));
+        Assert.Equal(3, store.Get(_id, quest).Step);
+    }
+
+    [Fact]
+    public void GenericWinsRequireTheMatchingDungeonAndCannotConfirmAClear()
+    {
+        using var store = new QuestStore(_paths);
+        var tracker = new QuestTracker(store);
+        var quest = QuestCatalog.Find("heart-of-thorns")!;
+        tracker.ApplyJournal(_id, Snapshot(null, (quest.Id, new(QuestStatus.InProgress, [1, 0]))));
+        void Move(string scene) => tracker.Observe(LiveFeedPayloads.Location(_id, scene, DateTimeOffset.UnixEpoch));
+        Move("westhills_e3_dungeon_01");
+        Move("battle");
+        tracker.Observe(Reward(_id));
+        Assert.Equal(0, store.Get(_id, quest).Count);
+        Move("westhills_e1_dungeon_01");
+        Move("battle");
+        tracker.Observe(new LiveBattleEnded(_id, DateTimeOffset.UnixEpoch));
+        Assert.Equal(0, store.Get(_id, quest).Count);
+        tracker.Observe(Reward(_id));
+        tracker.Observe(Reward(_id));
+        Assert.Equal(1, store.Get(_id, quest).Count);
+        Move("westhills_e1_dungeon_01");
+        tracker.Observe(new LiveBattleStarted(_id, 2, DateTimeOffset.UnixEpoch));
+        tracker.Observe(Reward(_id));
+        Assert.Equal(new QuestProgress(2, 2), store.Get(_id, quest));
+        tracker.Select(_id, quest, manual: true);
+        Assert.Equal(new QuestProgress(2), store.Get(_id, quest));
+        Move("westhills_e1_battle_01");
+        tracker.Observe(Reward(_id));
+        Assert.Equal(1, store.Get(_id, quest).Count);
+        Move("westhills_e1");
+        Assert.Equal(new QuestProgress(2), store.Get(_id, quest));
     }
 
     [Fact]

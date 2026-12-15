@@ -8,6 +8,7 @@ using FourFoldAccountManager.Core.LiveFeed;
 using FourFoldAccountManager.Core.Models;
 using FourFoldAccountManager.Core.Plugins;
 using FourFoldAccountManager.Core.Quests;
+using FourFoldAccountManager.Desktop.Views;
 
 namespace FourFoldAccountManager.Desktop.Plugins;
 
@@ -15,6 +16,7 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
 {
     private readonly QuestStore _store;
     private readonly QuestTracker _tracker;
+    private readonly Dictionary<Guid, QuestOverlayCardData> _cards = [];
     private sealed record Choice(Quest Quest, string Status, string Group);
     private (QuestJournal? Journal, string? Region, Quest? Outside)? _listed;
     private Guid? _accountId;
@@ -48,6 +50,7 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
     {
         if (enabled == _enabled) return;
         _enabled = enabled;
+        _cards.Clear();
         if (!enabled) _tracker.Clear();
         Render();
     }
@@ -71,6 +74,7 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
     {
         _tracker.Forget(id);
         _store.RemoveAccount(id);
+        _cards.Remove(id);
         if (_accountId == id) SelectAccount(null);
         MarkerChanged?.Invoke(id);
     }
@@ -80,12 +84,22 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
         if (data is LiveStatus status)
         {
             _live = status.State == "active";
+            _cards.Clear();
             Render();
         }
         if (_enabled) _tracker.Observe(data);
     }
 
     public QuestMarker? GetMarker(Guid accountId) => _enabled ? _tracker.Marker(accountId) : null;
+
+    // Other overlays refresh several times a second. Only plan a new route when
+    // this account's quest, progress or location changes.
+    public QuestOverlayCardData GetCard(Guid id, string label)
+    {
+        if (_cards.TryGetValue(id, out var card) && card.AccountLabel == label) return card;
+        var route = _tracker.Route(id);
+        return _cards[id] = QuestOverlayCardData.Create(label, route, HintFor(id, route));
+    }
 
     public void ApplyJournal(Guid accountId, QuestJournal journal)
     {
@@ -94,6 +108,7 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
 
     private void Update(Guid id)
     {
+        _cards.Remove(id);
         MarkerChanged?.Invoke(id);
         if (id == _accountId) Render();
     }
@@ -218,7 +233,7 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
         var complete = current is null;
         StepNumber.Text = complete ? "COMPLETE" : $"STEP {progress.Step + 1} OF {quest.Steps.Length}";
         Objective.Text = current?.Label ?? quest.Name;
-        var marker = GetMarker(id);
+        var marker = route?.Marker;
         var destination = marker?.Destination ?? current?.Destination;
         Destination.Text = current switch
         {
@@ -228,7 +243,7 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
             _ => destination
         };
         Destination.Text += goalProgress;
-        Hint.Text = complete ? "" : route?.Problem ?? Guidance(id, current!, marker);
+        Hint.Text = HintFor(id, route);
         Hint.Visibility = string.IsNullOrEmpty(Hint.Text) ? Visibility.Collapsed : Visibility.Visible;
         BackButton.IsEnabled = progress.Step > 0;
         AdvanceButton.Content = complete ? "Restart" : progress.Step == 0 ? "Accepted" :
@@ -245,9 +260,11 @@ public partial class QuestPlugin : UserControl, IFourFoldPlugin, IDisposable
             quest.Requires.Select(key => QuestCatalog.Find(key)?.Name ?? key.Replace('-', ' ')));
     }
 
-    private string Guidance(Guid id, QuestStep step, QuestMarker? marker)
+    private string HintFor(Guid id, QuestRoute? route)
     {
-        if (!_live) return "";
+        if (route?.Step is not { } step || !_live) return "";
+        if (route.Problem is { } problem) return problem;
+        var marker = route.Marker;
         if (_tracker.Scene(id) is not { } scene) return "Waiting for a map change.";
         if (marker is not null)
             return marker.Kind switch

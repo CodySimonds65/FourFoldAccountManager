@@ -79,7 +79,7 @@
       ],
       "Gold": 100,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 100000
     },
     {
       "Id": "bittersweet-revenge",
@@ -108,7 +108,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 300
     },
     {
       "Id": "haggarths-forge",
@@ -137,7 +137,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 100
     },
     {
       "Id": "heart-of-thorns",
@@ -169,7 +169,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 100
     },
     {
       "Id": "into-the-fire",
@@ -198,7 +198,7 @@
       ],
       "Gold": 0,
       "Silver": 5000,
-      "Xp": 0
+      "Xp": 1000
     },
     {
       "Id": "into-the-fray",
@@ -225,7 +225,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 200
     },
     {
       "Id": "leader-of-the-pack",
@@ -252,7 +252,7 @@
       ],
       "Gold": 0,
       "Silver": 700,
-      "Xp": 0
+      "Xp": 400
     },
     {
       "Id": "out-of-the-frying-pan",
@@ -279,7 +279,7 @@
       ],
       "Gold": 0,
       "Silver": 50,
-      "Xp": 0
+      "Xp": 300
     },
     {
       "Id": "sitalas-den",
@@ -333,7 +333,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 200
     },
     {
       "Id": "the-haunted-schoolhouse",
@@ -360,7 +360,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 500
     },
     {
       "Id": "trail-of-ash",
@@ -387,7 +387,7 @@
       ],
       "Gold": 0,
       "Silver": 800,
-      "Xp": 0
+      "Xp": 100
     },
     {
       "Id": "tsulas-path",
@@ -414,7 +414,7 @@
       ],
       "Gold": 0,
       "Silver": 0,
-      "Xp": 0
+      "Xp": 300
     }
   ],
   "Gates": [
