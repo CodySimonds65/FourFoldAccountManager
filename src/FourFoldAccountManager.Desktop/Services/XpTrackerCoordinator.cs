@@ -64,10 +64,12 @@ public sealed class XpTrackerCoordinator : IAsyncDisposable
     // Tests shorten the pause before the one retry of a failed profile read.
     internal TimeSpan ProfileRetryDelay { get; init; } = TimeSpan.FromSeconds(5);
 
-    public async Task<bool> VerifyPlayerAsync(int playerId, string username)
+    public async Task<PlayerProfileReadStatus> VerifyPlayerAsync(int playerId, string username)
     {
-        var result = await _profileService.ReadAsync(Guid.NewGuid(), username, playerId, CancellationToken.None);
-        return result.IsSuccess;
+        var id = Guid.NewGuid();
+        var result = await _profileService.ReadAsync(id, username, playerId, CancellationToken.None);
+        _profileService.Invalidate(id);
+        return result.Status;
     }
 
     // Rates are worked out at the time of asking, so a live account's XP/hr falls while it idles between fights.
