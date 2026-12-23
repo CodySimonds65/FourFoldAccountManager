@@ -60,6 +60,51 @@ public sealed class ArenaRunTrackerTests
     }
 
     [Fact]
+    public void MissingAFightOnTheFirstFloorKeepsTheClockAndOnlyCountsRealRewards()
+    {
+        var timer = new ArenaRunTracker();
+        for (var i = 0; i < Arena.Encounters.Count; i++)
+        {
+            if (i == 1) continue;
+            timer.Move(Scene(Arena.Encounters[i].Id, 2 * i));
+            timer.StartBattle(Start.AddSeconds(2 * i));
+            timer.Reward(Win(2 * i + 1));
+            Assert.Equal(Start, timer.StartedAt);
+        }
+
+        Assert.Equal(21, timer.Wins);
+        Assert.Equal(630, timer.Xp);
+        Assert.Equal(1050, timer.Silver);
+        Assert.True(timer.AwaitingExit);
+        Assert.Null(timer.Move(Scene(Arena.Id, 48)));
+        Assert.Null(timer.StartedAt);
+        timer.Move(Scene(Arena.Encounters[0].Id, 50));
+        timer.StartBattle(Start.AddSeconds(50));
+        timer.Reward(Win(51));
+        Assert.Equal(Start.AddSeconds(50), timer.StartedAt);
+        Assert.Equal(1, timer.Wins);
+    }
+
+    [Fact]
+    public void ARewardWithAMissingStartCanBeMatchedToItsBattleSceneOnce()
+    {
+        var timer = new ArenaRunTracker();
+        timer.Move(Scene(Cave.Encounters[0].Id, 1));
+        timer.StartBattle(Start.AddSeconds(2));
+        timer.Reward(Win(5));
+        timer.Move(Scene(Cave.Encounters[1].Id, 6));
+        timer.Reward(Win(9));
+        timer.Reward(Win(10));
+        timer.Move(Scene(Cave.Encounters[2].Id, 12));
+        timer.StartBattle(Start.AddSeconds(13));
+        timer.Reward(Win(16));
+
+        var run = Assert.IsType<CompletedRun>(timer.Move(Scene("bellroot_a4", 20))).Run;
+        Assert.Equal([3000L, 7000L, 14000L, 18000L], run.Splits);
+        Assert.Equal(90, run.Xp);
+    }
+
+    [Fact]
     public void DungeonRetriesAndDuplicateResultsCountOnlyOneWin()
     {
         var timer = new ArenaRunTracker();

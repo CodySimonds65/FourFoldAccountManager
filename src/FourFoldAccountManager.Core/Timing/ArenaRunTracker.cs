@@ -5,6 +5,7 @@ using FourFoldAccountManager.Core.Quests;
 namespace FourFoldAccountManager.Core.Timing;
 
 public sealed record CompletedRun(string AreaId, string ClassName, ArenaRun Run);
+public sealed record PartialRun(FightArea Area, string ClassName, TimeSpan Elapsed, int Wins, long Xp, long Silver);
 
 // One game panel. The clock runs from the first battle start through the exit portal, including
 // walking between fights. Merely entering or waiting in an arena lobby doesn't start the clock.
@@ -23,16 +24,22 @@ public sealed class ArenaRunTracker
     public DateTimeOffset? StartedAt { get; private set; }
     public string? ClassName { get; private set; }
     public int Wins { get; private set; }
+    public int Missed { get; private set; }
+    public PartialRun? LastPartial { get; private set; }
     public long Xp { get; private set; }
     public long Silver { get; private set; }
     public IReadOnlyList<long> Splits => _splits;
     public string? Notice { get; private set; }
 
-    public bool AwaitingExit => StartedAt.HasValue && Wins == Area?.Encounters.Count;
+    private int Progress => Wins + Missed;
+    public bool AwaitingExit => StartedAt.HasValue && Progress == Area?.Encounters.Count;
+    public int? NextFloor => StartedAt.HasValue && !AwaitingExit ? Area!.Encounters[Progress].Floor : null;
 
     public CompletedRun? Move(LiveLocation location)
     {
-        if (AwaitingExit && location.At < _lastReward) return null;
+        var atEntrance = StartedAt.HasValue && Area is { } source && !location.InBattle &&
+            (!source.IsArena || !location.InArenaRoom) && QuestCatalog.HasEntrance(location.Scene, source.Id);
+        if (Wins > 0 && (AwaitingExit || atEntrance) && location.At < _lastReward) return null;
         var area = FightCatalog.Find(location.Scene);
         // Some fights have no specific scene id. Keep the area that led into the battle.
         _location = area ?? (location.InBattle ? _location : null);
@@ -48,9 +55,7 @@ public sealed class ArenaRunTracker
         }
         if (StartedAt is { } start && Area is { } active)
         {
-            var atEntrance = !location.InBattle && (!active.IsArena || !location.InArenaRoom) &&
-                QuestCatalog.HasEntrance(location.Scene, active.Id);
-            if (atEntrance && AwaitingExit)
+            if (atEntrance && Wins == active.Encounters.Count)
             {
                 _splits.Add((location.At - start).Ticks / TimeSpan.TicksPerMillisecond);
                 var run = new ArenaRun(location.At, _splits.ToArray(), Xp, Silver);
@@ -59,9 +64,22 @@ public sealed class ArenaRunTracker
                 Area = _location;
                 return completed;
             }
-            if (atEntrance || _location?.Id != active.Id)
+            if (atEntrance && Wins > 0)
+            {
+                // An early return and a party clear with missed fights look the same to this account.
+                var partial = new PartialRun(active, ClassName!, location.At - start, Wins, Xp, Silver);
+                Cancel("Incomplete run. Only full clears count toward personal bests.");
+                LastPartial = partial;
+            }
+            else if (atEntrance || _location?.Id != active.Id)
                 Cancel(AwaitingExit ? "Left without returning to the entrance." : "Left the area before the final win.");
+            else if (location.InBattle && _encounter is not null && !_cleared.Contains(_encounter.Id))
+            {
+                // During a run a named scene can pair with a reward even if battle.started was missed.
+                StartBattle(location.At);
+            }
         }
+        if (LastPartial is { } last && area is not null && area != last.Area) Cancel(null);
         if (StartedAt is null) Area = _location;
         return null;
     }
@@ -70,8 +88,17 @@ public sealed class ArenaRunTracker
     {
         if (AwaitingExit || _location is not { } area || at <= _lastReward) return;
         var floor = _encounter?.Floor ?? _roomFloor;
-        if (StartedAt.HasValue && floor.HasValue && floor != area.Encounters[Wins].Floor)
-            Cancel("Floor changed before all fights were won.");
+        if (StartedAt.HasValue && floor is { } current)
+        {
+            // A party can advance without this account receiving every reward. Move the
+            // floor cursor forward without inventing wins, XP or missing split times.
+            if (current < NextFloor)
+                Cancel("Returned to an earlier floor.");
+            else
+            {
+                while (NextFloor < current) Missed++;
+            }
+        }
         if (StartedAt is null)
         {
             Area = area;
@@ -80,6 +107,7 @@ public sealed class ArenaRunTracker
                 Notice = "Enter on the first floor to time a full run.";
                 return;
             }
+            LastPartial = null;
             Notice = null;
             StartedAt = at;
         }
@@ -114,6 +142,7 @@ public sealed class ArenaRunTracker
         Xp += result.ExpGained;
         Silver += result.SilverGained;
         Wins++;
+        if (Missed > 0) return;
         var complete = Wins == area.Encounters.Count;
         // Flat dungeons have just one floor, so use a split per fight there.
         if (!area.IsArena || complete || area.Encounters[Wins - 1].Floor != area.Encounters[Wins].Floor)
@@ -124,8 +153,9 @@ public sealed class ArenaRunTracker
     {
         StartedAt = _battleStarted = null;
         _pending = null;
+        LastPartial = null;
         Notice = reason;
-        Wins = 0;
+        Wins = Missed = 0;
         Silver = Xp = 0;
         ClassName = null;
         _cleared.Clear();

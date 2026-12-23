@@ -86,15 +86,22 @@ public partial class ArenaPanel : UserControl
         CategoryText.Text = string.IsNullOrWhiteSpace(className) ? "" : $"{className} · {party}P";
         CancelButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         var last = history?.Recent[0];
+        var partial = selected is null ? tracker?.LastPartial : null;
         ClockText.Text = last is null ? "0:00.00" : Format(last.Total);
         _clock.IsEnabled = running && IsVisible;
         UpdateTime();
         if (running && area is not null && tracker is not null)
         {
             var floor = tracker.AwaitingExit ? "Exit · " :
-                area.IsArena ? $"Floor {area.Encounters[tracker.Wins].Floor} · " : "";
+                area.IsArena ? $"Floor {tracker.NextFloor} · " : "";
             ProgressText.Text = $"{floor}{tracker.Wins} / {area.Encounters.Count} wins";
             RewardText.Text = Rewards(tracker.Xp, tracker.Silver);
+        }
+        else if (partial is not null)
+        {
+            ClockText.Text = TimerFormat.Format(partial.Elapsed);
+            ProgressText.Text = $"Incomplete · {partial.Wins} / {partial.Area.Encounters.Count} wins";
+            RewardText.Text = Rewards(partial.Xp, partial.Silver);
         }
         else
         {
@@ -106,11 +113,13 @@ public partial class ArenaPanel : UserControl
         StorageWarning.Visibility = storageError ? Visibility.Visible : Visibility.Collapsed;
         BestText.Text = history is null ? "—" : Format(history.PersonalBest.Total);
         IdealText.Text = history is null ? "—" : Format(history.BestSegments.Sum());
-        ProjectionText.Visibility = running && history is not null ? Visibility.Visible : Visibility.Collapsed;
-        if (running && history is not null)
-            ProjectionText.Text = $"Projected finish   {Format(history.ProjectedFinish(tracker!.Splits))}";
+        var showProjection = running && tracker?.Missed == 0 && history is not null;
+        ProjectionText.Visibility = showProjection ? Visibility.Visible : Visibility.Collapsed;
+        if (showProjection)
+            ProjectionText.Text = $"Projected finish   {Format(history!.ProjectedFinish(tracker!.Splits))}";
 
-        RenderSplits(area, running ? tracker!.Splits : last?.Splits ?? [], history);
+        var savedSplits = partial is null ? last?.Splits : null;
+        RenderSplits(area, running ? tracker!.Splits : savedSplits ?? [], history);
         HistoryNote.Text = history is null ? "Complete a run to record your first time." :
             history.Recent.Length == 1 ? "Most recent clear" : $"Last {history.Recent.Length} clears";
         HistoryList.ItemsSource = history?.Recent.Select(run => new

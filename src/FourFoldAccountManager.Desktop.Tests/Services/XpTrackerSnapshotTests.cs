@@ -16,6 +16,19 @@ public sealed class XpTrackerSnapshotTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     [Fact]
+    public async Task ProfileVerificationDistinguishesAnOfflineSiteFromAWrongName()
+    {
+        var transport = new FixedTransport(Snapshot("Player"));
+        await using var tracker = new XpTrackerCoordinator(new LocalDataPaths(_root), _ => Task.CompletedTask,
+            new PlayerProfileService(transport));
+        var mismatch = await tracker.VerifyPlayerAsync(42, "Other");
+        transport.Offline = true;
+        var unavailable = await tracker.VerifyPlayerAsync(42, "Player");
+        Assert.Equal(PlayerProfileReadStatus.ProfileMismatch, mismatch);
+        Assert.Equal(PlayerProfileReadStatus.ProfileUnavailable, unavailable);
+    }
+
+    [Fact]
     public async Task LatestSnapshotAppearsOnlyAfterASuccessfulFetch()
     {
         var snapshot = new PlayerProgressSnapshot("Player", "Warrior", new Dictionary<string, ClassProfileSnapshot>

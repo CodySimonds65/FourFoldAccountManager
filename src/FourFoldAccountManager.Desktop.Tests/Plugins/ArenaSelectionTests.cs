@@ -13,6 +13,53 @@ namespace FourFoldAccountManager.Desktop.Tests.Plugins;
 
 public sealed class ArenaSelectionTests
 {
+    [Theory]
+    [InlineData("coldwoods_arena", "coldwoods_arena", 1)]
+    [InlineData("coldwoods_arena", "coldwoods_arena", 21)]
+    [InlineData("bellroot_a4_dungeon_01", "bellroot_a4", 1)]
+    public void MissedBattleShowsExitTimeWithoutSavingAPersonalBest(string areaId, string exit, int missed) => WpfTestHost.Run(() =>
+    {
+        var folder = Directory.CreateTempSubdirectory("fourfold-missed-");
+        try
+        {
+            using var runs = new ArenaPlugin(new LocalDataPaths(folder.FullName));
+            var account = AccountProfile.Create("Runner");
+            var id = account.Id;
+            runs.SetAccounts([account]);
+            runs.SetEnabled(true);
+            runs.SelectAccount(id, "Scout");
+            runs.OnLiveEvent(new LiveStatus("active", null));
+            var start = DateTimeOffset.UtcNow.AddMinutes(-1);
+            var area = FightCatalog.Find(areaId)!;
+            var panel = Assert.IsType<ArenaPanel>(runs.Panel);
+            for (var i = 0; i < area.Encounters.Count; i++)
+            {
+                if (i == missed) continue;
+                var at = start.AddSeconds(2 * i);
+                runs.OnLiveEvent(LiveFeedPayloads.Location(id, area.Encounters[i].Id, at));
+                runs.OnLiveEvent(new LiveBattleStarted(id, 2, at));
+                runs.OnLiveEvent(new LiveBattleResult(id, 1, 5, 10, false, 2, "Scout", null,
+                    new StatGains(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), at.AddSeconds(1)));
+                if (area.IsArena && i == 3)
+                {
+                    runs.Opened();
+                    Assert.Contains("Floor 2", panel.ProgressText.Text);
+                }
+            }
+
+            runs.OnLiveEvent(LiveFeedPayloads.Location(id, exit, start.AddSeconds(50)));
+            runs.Opened();
+            Assert.Equal("0:50.00", panel.ClockText.Text);
+            Assert.Contains($"{area.Encounters.Count - 1} / {area.Encounters.Count} wins", panel.ProgressText.Text);
+            Assert.Empty(panel.HistoryList.Items);
+            Assert.True(panel.PartyPicker.IsEnabled);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    });
+
     [Fact]
     public void ArenaClockKeepsRunningOnTheLastFloorUntilTheLobbyLoads() => WpfTestHost.Run(() =>
     {

@@ -1,12 +1,13 @@
 using System.Windows;
 using FourFoldAccountManager.Core.Models;
 using FourFoldAccountManager.Core.Tracking;
+using FourFoldAccountManager.Desktop.Services;
 
 namespace FourFoldAccountManager.Desktop.Views;
 
 public partial class AddAccountDialog : Window
 {
-    private readonly Func<int, string, Task<bool>>? _verifyPlayer;
+    private readonly Func<int, string, Task<PlayerProfileReadStatus>>? _verifyPlayer;
     private readonly string? _initialResolvedUsername;
     private readonly int? _initialPlayerId;
 
@@ -18,7 +19,7 @@ public partial class AddAccountDialog : Window
         string initialPassword = "",
         string? initialRankingUsername = null,
         int? initialPlayerId = null,
-        Func<int, string, Task<bool>>? verifyPlayer = null)
+        Func<int, string, Task<PlayerProfileReadStatus>>? verifyPlayer = null)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => WindowAppearance.Apply(this);
@@ -49,6 +50,13 @@ public partial class AddAccountDialog : Window
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
+        if (string.IsNullOrWhiteSpace(LabelBox.Text))
+        {
+            ValidationText.Text = "Enter a profile name.";
+            LabelBox.Focus();
+            return;
+        }
+
         Username = UsernameBox.Text.Trim();
         Password = PasswordBox.Password;
         if ((Username.Length == 0) != (Password.Length == 0))
@@ -78,13 +86,15 @@ public partial class AddAccountDialog : Window
                 var playerId = RankingIdentityResolver.ParsePlayerProfileReference(PlayerProfileBox.Text);
                 if (playerId is null)
                 {
-                    ValidationText.Text = "Enter a positive player ID or a FourFold HTTPS player profile URL.";
+                    ValidationText.Text = "Enter a positive player ID or a FourFold HTTPS profile URL, or leave the field blank.";
+                    PlayerProfileBox.Focus();
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(effectiveUsername))
                 {
-                    ValidationText.Text = "Enter a ranking username to verify this player profile.";
+                    ValidationText.Text = "Enter a ranking username or leave the player profile field blank.";
+                    RankingUsernameBox.Focus();
                     return;
                 }
 
@@ -97,28 +107,34 @@ public partial class AddAccountDialog : Window
                 {
                     if (_verifyPlayer is null)
                     {
-                        ValidationText.Text = "Player profile verification is unavailable.";
+                        ValidationText.Text = "Verification is unavailable. Leave the player profile field blank to save without it.";
                         return;
                     }
 
-                    SaveButton.IsEnabled = false;
+                    ProfileFields.IsEnabled = SaveButton.IsEnabled = false;
                     ValidationText.Text = "Checking public player profile…";
+                    PlayerProfileReadStatus status;
                     try
                     {
-                        if (!await _verifyPlayer(playerId.Value, effectiveUsername))
-                        {
-                            ValidationText.Text = "The profile name does not match that ranking username.";
-                            return;
-                        }
+                        status = await _verifyPlayer(playerId.Value, effectiveUsername);
                     }
                     catch
                     {
-                        ValidationText.Text = "Could not verify the player profile right now. Try again later.";
-                        return;
+                        status = PlayerProfileReadStatus.ProfileUnavailable;
                     }
                     finally
                     {
-                        SaveButton.IsEnabled = true;
+                        ProfileFields.IsEnabled = SaveButton.IsEnabled = true;
+                    }
+
+                    if (!IsVisible) return;
+                    if (status != PlayerProfileReadStatus.Success)
+                    {
+                        ValidationText.Text = status == PlayerProfileReadStatus.ProfileMismatch
+                            ? "The ranking username doesn't match the player profile. Check both fields or clear the profile URL or ID."
+                            : "Could not verify the player profile. Try again later or clear the profile URL or ID to save now.";
+                        PlayerProfileBox.Focus();
+                        return;
                     }
 
                     RankingPlayerId = playerId;
