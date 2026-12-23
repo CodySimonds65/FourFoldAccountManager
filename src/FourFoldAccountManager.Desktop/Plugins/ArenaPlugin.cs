@@ -143,8 +143,8 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
         var party = _browse?.PartySize ?? _store.PartySize(id);
         var categories = _store.Categories.Where(key => key.AccountId == id)
             .OrderByDescending(key => _store.Get(key)!.Recent[0].FinishedAt).ToArray();
-        var area = _browse is not null ? FightCatalog.Find(_browse.AreaId) : timer?.Area;
-        var name = _browse?.ClassName ?? timer?.ClassName ?? _className;
+        var area = _browse is not null ? FightCatalog.Find(_browse.AreaId) : timer?.LastPartial?.Area ?? timer?.Area;
+        var name = _browse?.ClassName ?? timer?.LastPartial?.ClassName ?? timer?.ClassName ?? _className;
         var key = _browse ?? categories.FirstOrDefault(candidate => candidate.EndsAtExit && candidate.PartySize == party &&
             (area is null || area.Id == candidate.AreaId) &&
             (name is null ? timer?.StartedAt is null :
@@ -156,6 +156,7 @@ public sealed class ArenaPlugin : IFourFoldPlugin, IDisposable
             _feed.State != "active" ? "The live game feed is unavailable." :
             timer is null ? "Waiting for a live location. Open or reconnect this account." :
             _browse is not null ? "Viewing past results. The next live run will appear automatically." :
+            timer.Missed > 0 ? "Missed one or more fights. Timing continues through the exit without updating records." :
             timer.AwaitingExit ? (timer.Area!.IsArena
                 ? "All fights won. Return through the arena entrance portal to finish."
                 : "All fights won. Exit the dungeon to finish.") :
