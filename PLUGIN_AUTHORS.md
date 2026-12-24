@@ -1,6 +1,18 @@
 # FourFold plugin author guide
 
-This guide is for people who want to build a FourFold plugin. You need HTML, CSS and JavaScript. Nothing else.
+[Shared API](https://github.com/CodySimonds65/FourFoldAccountManager-plugin-template/blob/main/docs/shared.md) · **FourFold** · [Legacy API](https://github.com/CodySimonds65/FourFoldAccountManager-plugin-template/blob/main/docs/legacy.md)
+
+Use this guide for FourFold’s plugin setup, live game events and sandbox rules. If your plugin runs in both games, start with the [shared API](https://github.com/CodySimonds65/FourFoldAccountManager-plugin-template/blob/main/docs/shared.md).
+
+## FourFold compatibility
+
+FourFold supports API versions 1–3. Keep `apiVersion` at 3 for a new cross-game plugin. FourFold ignores `optionalApiVersion` and has no `fourfold.game` object. Check for [Legacy methods](https://github.com/CodySimonds65/FourFoldAccountManager-plugin-template/blob/main/docs/legacy.md#add-optional-features) before calling them.
+
+| When you need | FourFold behavior |
+| --- | --- |
+| [Profile data](#profile) | Read the public profile with `profile.get`. Check `isStale` before using currency or location. |
+| [Fight results](#live-game-feed) | Count a win on `battle.onResult`. An end event alone can mean an escape or a loss. |
+| [Locations](#live-game-feed) | The live feed reports the player’s FourFold scene. Use the game’s own scene names when matching rooms. |
 
 ## What a plugin is
 
@@ -515,5 +527,4 @@ A plugin gets access to any website only when it asks for it in `plugin.json` **
 hub. Ask in your pull request and say why. Users see "Can contact any website" next to a plugin that has it in the hub
 before they install it. For every other plugin, the hub's **Details** list the sites it declares.
 
-The hub's [README](https://github.com/CodySimonds65/FourFoldAccountManager-plugin-hub#readme) has the rest of the
-submission rules: what a pull request may change, the secret scan and any-website access.
+See the hub’s [submission rules](https://github.com/CodySimonds65/FourFoldAccountManager-plugin-hub/blob/main/CONTRIBUTING.md) for package limits, the secret scan and website permissions.
